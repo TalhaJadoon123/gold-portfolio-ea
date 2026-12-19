@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoldPortfolioEA — validation report</title>
+<link rel="canonical" href="https://talhajadoon123.github.io/gold-portfolio-ea/validation.html">
+<meta name="description" content="The full validation pack for GoldPortfolioEA: 55 trades over 4.9 years, profit factor 3.20, 6.89% drawdown from the starting balance, a per-trade file reconciled to the platform's own net with a $0.00 gap, cost stress at a 47.7-point spread, and the prop-firm fit.">
+<meta property="og:site_name" content="GoldPortfolioEA">
+<meta property="og:url" content="https://talhajadoon123.github.io/gold-portfolio-ea/validation.html">
+<meta property="og:image" content="https://talhajadoon123.github.io/gold-portfolio-ea/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GoldPortfolioEA — validation report">
+<meta name="twitter:description" content="The full validation pack for GoldPortfolioEA: 55 trades over 4.9 years, profit factor 3.20, 6.89% drawdown from the starting balance, a per-trade file reconciled to the platform's own net with a $0.00 gap, cost stress at a 47.7-point spread, and the prop-firm fit.">
+<meta name="twitter:image" content="https://talhajadoon123.github.io/gold-portfolio-ea/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"GoldPortfolioEA — validation report","url":"https://talhajadoon123.github.io/gold-portfolio-ea/validation.html","description":"The full validation pack for GoldPortfolioEA: 55 trades over 4.9 years, profit factor 3.20, 6.89% drawdown from the starting balance, a per-trade file reconciled to the platform's own net with a $0.00 gap, cost stress at a 47.7-point spread, and the prop-firm fit.","isPartOf":{"@type":"WebSite","name":"GoldPortfolioEA","url":"https://talhajadoon123.github.io/gold-portfolio-ea/"}}</script>
+<style>
+:root{--bg:#0d0f12;--panel:#14181d;--line:#242b33;--txt:#e7e9ec;--mut:#9aa4b1;--gold:#d8b45a;--bad:#e07a7a;--good:#76c893}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15.5px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:48px 22px 70px}
+h1{font-size:30px;letter-spacing:-.6px;margin:0 0 6px}
+h2{font-size:17px;margin:34px 0 8px;color:var(--gold);letter-spacing:.2px}
+p{color:var(--mut);margin:0 0 10px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+img{width:100%;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.lead{font-size:16.5px;color:var(--txt)}
+.warn{background:#1a1410;border:1px solid #3a2a1a;border-left:3px solid var(--bad);border-radius:9px;padding:12px 15px;color:var(--txt);margin:14px 0}
+.good{color:var(--good)} .bad{color:var(--bad)} .mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+@media print{body{background:#fff;color:#111}.wrap{max-width:none}p,td,th{color:#222}
+  h2{color:#7a5c16}img{border-color:#ccc}.warn{background:#f6f1e8;border-color:#c9a227}footer{color:#444}}
+</style></head><body><div class="wrap">
+
+<h1>GoldPortfolioEA — validation report</h1>
+<p class="lead">XAUUSD, daily trend + daily dip, one account-level risk budget.
+Tested 2022-01-01 → 2026-11-01, every tick, 99% history quality, $25,000 start,
+RiskScale 1.65 (≈1.5% risk per trade).</p>
+
+<h2>Headline</h2>
+<table>
+  <tr><th>Measure</th><th class="num">Result</th><th>Note</th></tr>
+  <tr><td>Trades</td><td class="num">55</td><td>about one a month — low frequency by design</td></tr>
+  <tr><td>Net</td><td class="num good">+$12,868 (+51.5%)</td><td>4.9 years, no compounding of size</td></tr>
+  <tr><td>Profit factor</td><td class="num">3.20</td><td>gross win ÷ gross loss</td></tr>
+  <tr><td>Sharpe</td><td class="num">1.35</td><td>platform calculation</td></tr>
+  <tr><td>Max drawdown</td><td class="num good">6.89% from start<br>6.80% from peak</td><td>both stated because they differ; a prop firm measures from the starting balance, so 6.89% is the number that matters against a 10% limit</td></tr>
+  <tr><td>Worst day</td><td class="num good">−2.22%</td><td>prop limit is 5%</td></tr>
+  <tr><td>Reconciliation</td><td class="num good">$0.00 gap</td><td>per-trade file sums to the platform's own net</td></tr>
+</table>
+<div class="notebox"><strong>Two drawdown definitions, both shown.</strong> MetaTrader reports relative
+drawdown against the <em>equity peak</em>; prop firms measure against the <em>starting balance</em>.
+On this record those are 6.80% and 6.89% &mdash; a small difference, but the second one is the one
+a challenge is judged on. Wherever this report says "max drawdown" in a table it means the
+peak definition, and every prop-firm row uses the starting-balance definition. Stressing the same
+trades at a 47.7-point spread moves them to 6.85% and 6.94%.</div>
+
+<img src="equity.png" alt="Equity curve and drawdown, 2022-2026">
+
+<h2>Walk-forward halves — no refitting</h2>
+<table>
+  <tr><th>Period</th><th class="num">Trades</th><th class="num">Net</th><th class="num">Win %</th><th class="num">Max DD</th></tr>
+  <tr><td>2022-01 → 2024-06</td><td class="num">23</td><td class="num">+$193 (+0.8%)</td><td class="num">26.1%</td><td class="num">6.80%</td></tr>
+  <tr><td>2024-07 → 2026-11</td><td class="num">32</td><td class="num">+$12,675 (+50.7%)</td><td class="num">68.8%</td><td class="num">2.55%</td></tr>
+</table>
+<div class="warn"><strong>Read this before the headline.</strong> The first 2.5 years made
+almost nothing. All of the profit came from the last 2.3. This is a system that waits for
+its regime; it is not a steady earner, and the +51.5% headline without that sentence is
+misleading.</div>
+
+<h2>Venue cost — the thing most EAs hide</h2>
+<table>
+  <tr><th>Total gold spread charged</th><th class="num">Net</th><th class="num">Max DD</th></tr>
+  <tr><td>19 pts (recorded)</td><td class="num">+$12,868</td><td class="num">6.80%</td></tr>
+  <tr><td>47.7 pts (a typical CFD feed)</td><td class="num">+$12,784</td><td class="num">6.85%</td></tr>
+</table>
+<p>The daily books are insensitive to spread because their stops and targets are measured
+in dollars per ounce, not in points. (The same EA's M1 scalp book is the opposite: it is
+only viable below ~29 points. It is off by default.)</p>
+
+<h2>Monte-Carlo — trade order shuffled, 2,000 runs</h2>
+<table>
+  <tr><th>Max drawdown</th><th class="num">p50</th><th class="num">p95</th><th class="num">p99</th><th class="num">worst</th></tr>
+  <tr><td>of 2,000 shuffles</td><td class="num">4.59%</td><td class="num">7.54%</td><td class="num">9.68%</td><td class="num">13.40%</td></tr>
+</table>
+<p>Probability of ever touching a 10% drawdown in this simulation: <strong>0.9%</strong>.
+That is a property of this sample, not a promise about the future.</p>
+
+
+<h2>Prop-firm fit (FTMO 2-Step, $25k)</h2>
+<table>
+  <tr><th>Rule</th><th class="num">Limit</th><th class="num">This build</th><th>Result</th></tr>
+  <tr><td>Phase-1 profit target</td><td class="num">+10%</td><td class="num">+10% in 151 days (median 11 months simulated)</td><td class="good">met in test</td></tr>
+  <tr><td>Max daily loss</td><td class="num">5%</td><td class="num">worst day &minus;2.22%</td><td class="good">inside</td></tr>
+  <tr><td>Max total loss</td><td class="num">10% static</td><td class="num">6.89% from the starting balance</td><td class="good">inside</td></tr>
+  <tr><td>Consistency rule</td><td class="num">none on 2-Step</td><td class="num">&mdash;</td><td>not applicable</td></tr>
+  <tr><td>Spread cost</td><td class="num">47.7 pts (typical CFD gold)</td><td class="num">net $12,784 vs $12,868 at 19 pts</td><td class="good">barely affected</td></tr>
+  <tr><td>Weekend holding</td><td class="num">allowed in Challenge</td><td class="num">D1 book holds days&ndash;weeks</td><td class="good">legal until funded; Swing type after</td></tr>
+</table>
+
+<h2>Chance of passing the €89 challenge</h2>
+<p>20,000 simulated paths over the measured trades, stopping at +10% (pass) or &minus;10% (lost fee):</p>
+<table>
+  <tr><th>Case</th><th class="num">Pass</th><th class="num">Breach</th><th class="num">Median to pass</th></tr>
+  <tr><td>Regime like 2024&ndash;2026 (gold above its 200-day average)</td><td class="num good">100%</td><td class="num">0.0%</td><td class="num">7 months</td></tr>
+  <tr><td>Regime like 2022&ndash;2024 (gold below it)</td><td class="num">54%</td><td class="num bad">45.8%</td><td class="num">23 months</td></tr>
+  <tr><td>RiskScale 2.2 instead of 1.65 (faster)</td><td class="num">96.7%</td><td class="num">3.4%</td><td class="num">8 months</td></tr>
+</table>
+<div class="warn"><strong>The honest reading:</strong> the same code passes 100% or 54% depending on the
+market regime you buy into, so timing the entry matters more than tuning the bot. This build does not
+promise a pass; it documents its odds, including the case where they are bad.</p></div>
+<h2>How to verify it yourself</h2>
+<ul style="color:var(--mut)">
+  <li>Open <span class="mono">trades_2022_2026.csv</span>: every trade with leg, volume, profit, cost.</li>
+  <li>Sum the <span class="mono">net</span> column: it equals the platform's net profit to the cent.</li>
+  <li>Rebuild the equity curve from that column and check the 6.80% drawdown.</li>
+  <li>Re-run the tester with the preset; inputs are pinned so the run is reproducible.</li>
+</ul>
+
+<h2>What this does not prove</h2>
+<ul style="color:var(--mut)">
+  <li>55 trades is a small sample; the edge may decay.</li>
+  <li>One instrument, one window, recorded spread, no slippage or commission model.</li>
+  <li>Past drawdown is not a maximum; the Monte-Carlo worst case is 13.4%.</li>
+  <li>No live account has traded this configuration yet — the live record is 0 trades.</li>
+</ul>
+
+<footer>Numbers generated from the shipped per-trade file; method and scripts available on
+request. This is engineering documentation, not investment advice, and it makes no claim
+about future returns. Trading systems can lose money.</footer>
+</div></body></html>
