@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0d11">
+<title>Live record — GoldPortfolioEA</title>
+<meta name="description" content="The running account's own output, drawn live: equity curve, per-day results, every closed trade and the per-leg breakdown — read from a file the terminal writes, not typed by hand.">
+<link rel="canonical" href="https://talhajadoon123.github.io/gold-portfolio-ea/live.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoldPortfolioEA">
+<meta property="og:title" content="Live record — GoldPortfolioEA">
+<meta property="og:description" content="The running account's own output, drawn live: equity curve, per-day results, every closed trade and the per-leg breakdown — read from a file the terminal writes, not typed by hand.">
+<meta property="og:url" content="https://talhajadoon123.github.io/gold-portfolio-ea/live.html">
+<meta property="og:image" content="https://talhajadoon123.github.io/gold-portfolio-ea/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Live record — GoldPortfolioEA">
+<meta name="twitter:description" content="The running account's own output, drawn live: equity curve, per-day results, every closed trade and the per-leg breakdown — read from a file the terminal writes, not typed by hand.">
+<meta name="twitter:image" content="https://talhajadoon123.github.io/gold-portfolio-ea/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#0a0d11; --bg2:#0e1319; --panel:#131a21; --panel2:#172029; --line:#222c37;
+    --txt:#e9eff5; --muted:#8ba0b2; --gold:#d9a94a; --gold2:#f2cd80;
+    --good:#43c99e; --bad:#e06c75; --warn:#e0a458; --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#0c1117;
+    border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.92em}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  header.nav{position:sticky;top:0;z-index:30;background:rgba(10,13,17,.82);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;
+    letter-spacing:-.02em;color:var(--txt);font-size:15.5px}
+  .brand .mark{width:24px;height:24px}
+  .nav nav{margin-left:auto;display:flex;gap:22px;font-size:13.5px}
+  .nav nav a{color:var(--muted)}
+  .nav nav a:hover{color:var(--txt);text-decoration:none}
+  .nav nav a.on{color:var(--txt)}
+  .nav .cta-mini{padding:8px 16px;border-radius:8px;font-weight:650;font-size:13.5px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+  .nav .cta-mini:hover{text-decoration:none;filter:brightness(1.06)}
+  @media(max-width:900px){.nav nav{display:none}}
+  main{padding:56px 0 24px}
+  .kicker{color:var(--gold);font-size:12.5px;letter-spacing:.18em;
+    text-transform:uppercase;font-weight:750}
+  h1{font-size:clamp(30px,4.4vw,48px);line-height:1.06;margin:14px 0 14px;
+    letter-spacing:-.028em;font-weight:780;max-width:900px}
+  h1 .hl{background:linear-gradient(180deg,var(--gold2),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:18.5px;max-width:800px;margin:0 0 34px}
+  h2{font-size:clamp(21px,2.6vw,28px);letter-spacing:-.02em;margin:46px 0 6px;font-weight:740}
+  h3{font-size:16.5px;margin:0 0 6px;font-weight:700}
+  p{max-width:820px}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:800px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .panel + .panel{margin-top:14px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:none}
+  .good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+  .notebox{background:#12181f;border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:10px;padding:16px 18px;font-size:14.5px;color:var(--muted);margin:20px 0}
+  .notebox strong{color:var(--txt)}
+  .btn{display:inline-block;padding:12px 22px;border-radius:9px;font-weight:680;font-size:14.5px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405;border:none;
+    cursor:pointer}
+  .btn:hover{text-decoration:none;filter:brightness(1.07)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .price{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:22px;display:flex;flex-direction:column}
+  .price.feature{border-color:#4a3a14;background:linear-gradient(180deg,#191307,var(--panel));
+    box-shadow:0 0 0 1px #3a2f16 inset}
+  .price .amt{font-size:34px;font-weight:780;letter-spacing:-.03em;margin:6px 0 4px}
+  .price .amt span{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .price ul{margin:12px 0 18px;padding-left:18px;color:var(--muted);font-size:14px}
+  .price li{margin-bottom:7px}
+  .price .btn{margin-top:auto;text-align:center}
+  .ribbon{position:absolute;top:14px;right:14px;background:var(--gold);color:#1a1405;
+    font-size:11px;font-weight:750;padding:3px 9px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:.06em}
+  .price{position:relative}
+  .svc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;
+    margin-bottom:16px}
+  .svc .top{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+  .svc .from{color:var(--gold2);font-weight:750;font-size:15px;white-space:nowrap}
+  .svc .who{color:var(--muted);font-size:14.5px;margin:8px 0 14px;max-width:760px}
+  .svc ul{margin:0 0 14px;padding-left:18px;color:var(--muted);font-size:14.5px}
+  .svc li{margin-bottom:6px}
+  .svc .no{color:#9a7a7e;font-size:13.5px;margin-bottom:16px}
+  .steps{counter-reset:s;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .step:before{counter-increment:s;content:counter(s);display:inline-flex;
+    align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+    background:var(--gold);color:#1a1405;font-weight:750;font-size:13px;margin-bottom:10px}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding:30px 0 44px;
+    color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+  footer a{color:var(--muted)} footer a:hover{color:var(--gold)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:5px;
+    text-transform:uppercase;letter-spacing:.05em}
+  .tag.off{background:#2a1a1c;color:#e08b92;border:1px solid #4a2a2e}
+  .tag.on{background:#12241d;color:var(--good);border:1px solid #1e4033}
+  /* keyboard: never leave a focus state invisible */
+  a:focus-visible,.btn:focus-visible,button:focus-visible{
+    outline:2px solid var(--gold2);outline-offset:3px;border-radius:4px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--gold);color:#1a1405;
+    padding:10px 16px;font-weight:700;z-index:100;border-radius:0 0 8px 0}
+  .skip:focus{left:0}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Overview","item":"https://talhajadoon123.github.io/gold-portfolio-ea/"},{"@type":"ListItem","position":2,"name":"Live record","item":"https://talhajadoon123.github.io/gold-portfolio-ea/live.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <svg class="mark" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="#d9a94a" stroke-width="1.6"/><path d="M7 15.5l3.2-4 2.4 2.4L17 8.5" stroke="#f2cd80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      GoldPortfolioEA
+    </a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="services.html">Services &amp; pricing</a>
+      <a href="validation.html">Validation report</a>
+      <a href="live.html" class="on" aria-current="page">Live record</a>
+      <a href="rejected.html">What I rejected</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a class="cta-mini" href="contact.html">Enquire</a>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+
+    <span class="kicker">Live record</span>
+    <h1>A record nobody typed<br><span class="hl">by hand</span></h1>
+    <p class="lead">This page reads the running terminal's own output every minute and draws it
+    here. It is the high-frequency cent variant &mdash; shown because it trades every day, which
+    makes it useful to watch. The prop-firm build is a different, slower configuration and its
+    full measurement is in the <a href="validation.html">validation report</a>.</p>
+
+    <div class="notebox" id="fight">
+      <strong>The honest state of this record:</strong> it began recently, and
+      <span id="days_honest">a few days</span> is not evidence of an edge. What it is evidence of is
+      that the code runs, the guards hold, and the numbers below can be checked against the file
+      they came from. Judging a strategy needs years &mdash; the 4.9-year measurement is on the
+      validation page, and even that comes with a regime caveat.
+    </div>
+
+    <h2>Right now</h2>
+    <table>
+      <tr><th>Reading</th><th class="num">Value</th><th>Source</th></tr>
+      <tr><td>Terminal server time</td><td class="num" id="srv_time">&mdash;</td><td>the terminal's clock, not ours</td></tr>
+      <tr><td>Snapshot age</td><td class="num" id="age">&mdash;</td><td>how stale this page is; it refreshes itself</td></tr>
+      <tr><td>Gold bid / ask</td><td class="num" id="price">&mdash;</td><td>live tick</td></tr>
+      <tr><td>Account</td><td class="num" id="acct">&mdash;</td><td>a demo account; no real money is at risk</td></tr>
+      <tr><td>Free margin</td><td class="num" id="free">&mdash;</td><td>headroom left by the guards</td></tr>
+      <tr><td>Open positions</td><td class="num" id="open">&mdash;</td><td>each with its stop, below</td></tr>
+    </table>
+
+    <h2>Since the record began</h2>
+    <div class="grid g3">
+      <div class="panel"><div class="k" style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em">Trades closed</div><div style="font-size:30px;font-weight:780" id="s_trades">&mdash;</div><div class="sub" style="margin:0;font-size:13px" id="s_period"></div></div>
+      <div class="panel"><div class="k" style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em">Net on the cent ledger</div><div style="font-size:30px;font-weight:780" id="s_net">&mdash;</div><div class="sub" style="margin:0;font-size:13px">in account currency, costs already deducted</div></div>
+      <div class="panel"><div class="k" style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em">Win rate</div><div style="font-size:30px;font-weight:780" id="s_win">&mdash;</div><div class="sub" style="margin:0;font-size:13px" id="s_split"></div></div>
+    </div>
+    <div class="notebox" style="border-left-color:#4a3a14">
+      <strong>Why the net is small in dollars.</strong> This is a <em>cent</em> account: the same
+      trades, the same lot sizes, one hundredth of the money. The percentage is the number to read,
+      not the dollar figure. It is here to be watched daily, not to earn.
+    </div>
+
+    <h2>Equity, as the terminal wrote it</h2>
+    <div class="panel" style="padding:14px">
+      <svg id="curve" viewBox="0 0 1000 220" style="width:100%;height:auto;display:block"
+           role="img" aria-label="Account equity over the record to date"></svg>
+      <div class="sub" style="margin:8px 2px 0;font-size:12.5px" id="curve_note">loading&hellip;</div>
+    </div>
+
+    <h2>Day by day</h2>
+    <table id="days_table">
+      <tr><th>Date</th><th class="num">Trades</th><th class="num">Wins</th><th class="num">Win %</th>
+          <th class="num">Net</th><th class="num">Worst trade</th><th class="num">Equity close</th></tr>
+      <tr><td colspan="7" class="sub">loading&hellip;</td></tr>
+    </table>
+
+    <h2>Every trade, newest first</h2>
+    <table id="hist_table">
+      <tr><th>Closed at</th><th>Leg</th><th>Side</th><th class="num">Lots</th><th class="num">Net</th><th class="num">Result</th></tr>
+      <tr><td colspan="6" class="sub">loading&hellip;</td></tr>
+    </table>
+
+    <h2>Per leg</h2>
+    <table id="legs_table">
+      <tr><th>Leg</th><th class="num">Trades</th><th class="num">Win %</th><th class="num">Net</th>
+          <th class="num">Terminal</th><th class="num">PF</th></tr>
+      <tr><td colspan="6" class="sub">loading&hellip;</td></tr>
+    </table>
+    <p class="sub">Two windows are shown on purpose. <strong>In this record</strong> is computed
+    from the trades listed above (the latest closed trades published, up to 200), so you can add
+    the column up yourself and check it.
+    <strong>Terminal</strong> is the account's own running counter per leg, which covers everything
+    since the reporting EA started. Where they differ, neither is wrong; they are answering
+    different questions, and printing only one of them would look like a contradiction.</p>
+    <p class="sub">A leg with zero trades is not broken. This build is long-only above gold's
+    daily 200-period average; when price is below it, the book stands aside on purpose. The
+    journal says so every hour, and the reason is printed on the overview page.</p>
+
+    <h2>How to check this page rather than trust it</h2>
+    <table>
+      <tr><th>What you can do</th><th>How</th></tr>
+      <tr><td>See the data before it is drawn</td><td>Open <a href="assets/live.json">assets/live.json</a> &mdash; the exact file this page reads.</td></tr>
+      <tr><td>Read the same numbers in the terminal</td><td>Compare against <a href="assets/daily.csv">assets/daily.csv</a>, written by the reporting EA.</td></tr>
+      <tr><td>Check the arithmetic</td><td>Sum the Net column above; it matches the "since the record began" figure to within rounding (each trade is rounded to the cent before it is shown, so a long record can drift a cent or two).</td></tr>
+      <tr><td>Check the backtest the same way</td><td>The 4.9-year per-trade file and its reconciliation to $0.00 are described on the <a href="validation.html">validation page</a>.</td></tr>
+    </table>
+
+    <div class="notebox">
+      <strong>What this page will never show:</strong> a smoothed curve, a deleted losing day, or a
+      "best month" selected after the fact. If the record goes bad, it will say so here, because the
+      file it reads is written by the terminal and not by me.
+    </div>
+
+    <script>
+    (function(){
+      var $ = function(id){ return document.getElementById(id); };
+      var fmt = function(n, d){ return (n===null||n===undefined||isNaN(n)) ? "&mdash;" :
+                 Number(n).toLocaleString(undefined,{minimumFractionDigits:(d||2),maximumFractionDigits:(d||2)}); };
+      var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){
+                 return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); };
+      var sign = function(n){ return (n>0?"+":"") + fmt(n,2); };
+      var cls  = function(n){ return n>=0 ? "good" : "bad"; };
+
+      // equity is a list of [unix_seconds, equity]
+      function drawCurve(pairs){
+        var svg = $("curve");
+        var eq = (pairs||[]).map(function(p){ return p && p.length ? Number(p[1]) : Number(p); })
+                          .filter(function(v){ return !isNaN(v); });
+        if(eq.length < 2){ $("curve_note").textContent = "not enough points yet"; return; }
+        var lo = Math.min.apply(null,eq), hi = Math.max.apply(null,eq);
+        var pad = (hi-lo)*0.15 || 0.01; lo -= pad; hi += pad;
+        var W=1000, H=220, x = function(i){ return i*(W/(eq.length-1)); };
+        var y = function(v){ return H - ((v-lo)/(hi-lo))*(H-20) - 10; };
+        var pts = eq.map(function(v,i){ return x(i).toFixed(1)+","+y(v).toFixed(1); }).join(" ");
+        var area = "0,"+H+" "+pts+" "+W+","+H;
+        var last = eq[eq.length-1], first = eq[0], col = last>=first ? "#43c99e" : "#e06c75";
+        svg.innerHTML =
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'+
+          '<stop offset="0%" stop-color="'+col+'" stop-opacity="0.28"/>'+
+          '<stop offset="100%" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+
+          '<polygon points="'+area+'" fill="url(#g)"/>'+
+          '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.2" '+
+          'stroke-linejoin="round" stroke-linecap="round"/>';
+        $("curve_note").textContent = eq.length + " equity points · range " +
+          fmt(hi-pad,2) + " to " + fmt(lo+pad,2) + " · change " + sign(last-first) +
+          " over the window shown";
+      }
+
+      fetch("assets/live.json?t=" + Date.now(), {cache:"no-store"})
+        .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+        .then(function(d){
+          var a = d.account || {}, s = d.since || {}, p = d.price || {}, L = d.legs || [];
+          $("srv_time").textContent = d.server_time || "—";
+          var age = d.generated ? Math.round(Date.now()/1000 - d.generated) : null;
+          $("age").textContent = age===null ? "—" :
+              (age < 90 ? age + " s (fresh)" : Math.round(age/60) + " min old");
+          $("age").className = (age!==null && age<900) ? "good" : "bad";
+          if(age!==null && age>=900) $("age").textContent += " — stale, check the watchdog";
+
+          $("price").textContent = (p.bid!=null?fmt(p.bid):"—") + " / " + (p.ask!=null?fmt(p.ask):"—");
+          $("acct").textContent = "balance " + fmt(a.balance,2) + " · equity " + fmt(a.equity,2) +
+                                  " " + (a.currency||"");
+          $("free").textContent = fmt(a.free_margin,2) + " " + (a.currency||"");
+          $("open").textContent = (d.positions||[]).length;
+
+          $("s_trades").textContent = (s.trades!=null ? s.trades : "—");
+          $("s_period").textContent = (s.first ? (s.days + " day(s): " + s.first + " → " + s.last) : "");
+          $("days_honest").textContent = (s.days!=null ? s.days + " days" : "a few days");
+          $("s_net").textContent = (s.net!=null ? sign(s.net) : "—");
+          if(s.net!=null) $("s_net").className = cls(s.net);
+          $("s_win").textContent = (s.win_pct!=null ? fmt(s.win_pct,1)+"%" : "—");
+          var w = (s.trades && s.win_pct!=null) ? Math.round(s.trades*s.win_pct/100) : null;
+          $("s_split").textContent = w!=null ? (w+" wins / "+(s.trades-w)+" losses · best day "+
+              fmt(s.best_day,2)+", worst day "+fmt(s.worst_day,2)) : "";
+
+          drawCurve(d.equity);
+
+          var dh = $("days_table"), D = (d.days||[]).slice().reverse();
+          if(D.length){
+            dh.innerHTML = '<tr><th>Date</th><th class="num">Trades</th><th class="num">Wins</th>'+
+              '<th class="num">Win %</th><th class="num">Net</th><th class="num">Worst trade</th>'+
+              '<th class="num">Best trade</th></tr>' + D.map(function(x){
+                var wins = (x.trades!=null && x.win_pct!=null) ? Math.round(x.trades*x.win_pct/100) : null;
+                return '<tr><td>'+esc(x.day||"")+'</td><td class="num">'+(x.trades!=null?x.trades:"—")+'</td>'+
+                  '<td class="num">'+(wins!=null?wins:"—")+'</td>'+
+                  '<td class="num">'+(x.win_pct!=null?fmt(x.win_pct,1):"—")+'</td>'+
+                  '<td class="num '+cls(x.net)+'">'+sign(x.net)+'</td>'+
+                  '<td class="num bad">'+(x.worst!=null?fmt(x.worst,2):"—")+'</td>'+
+                  '<td class="num good">'+(x.best!=null?fmt(x.best,2):"—")+'</td></tr>';
+            }).join("");
+          } else { dh.innerHTML = '<tr><td colspan="7" class="sub">no completed days yet</td></tr>'; }
+
+          var ht = $("hist_table"), H = (d.history||[]);   // already newest first; reporter publishes up to 200
+          if(H.length){
+            ht.innerHTML = '<tr><th>Closed at</th><th>Leg</th><th>Side</th><th class="num">Lots</th>'+
+              '<th class="num">Entry</th><th class="num">Exit</th><th class="num">Net</th>'+
+              '<th>How it ended</th></tr>' + H.map(function(x){
+                var n = (x.profit!=null ? x.profit : x.net);
+                return '<tr><td>'+esc(x.close||x.time||"")+'</td><td>'+esc(x.leg||"")+'</td>'+
+                  '<td>'+esc(x.side||"")+'</td><td class="num">'+(x.lots!=null?x.lots:"—")+'</td>'+
+                  '<td class="num">'+(x.entry!=null?fmt(x.entry):"—")+'</td>'+
+                  '<td class="num">'+(x.exit!=null?fmt(x.exit):"—")+'</td>'+
+                  '<td class="num '+cls(n)+'">'+sign(n)+'</td>'+
+                  '<td>'+(x.by?esc(x.by):"")+'</td></tr>';
+            }).join("");
+          } else { ht.innerHTML = '<tr><td colspan="8" class="sub">no closed trades yet</td></tr>'; }
+
+          // Per leg, in two columns: what the visible trades add up to (the reader can
+          // verify this by summing the table above), and the terminal's own wider-window
+          // counter. They are different windows, and showing only one of them would
+          // look like a contradiction (2026-12-17: 40 vs 70 trades).
+          var W = {};
+          H.forEach(function(x){
+            var k = x.leg || "?";
+            if(!W[k]) W[k] = {n:0, wins:0, net:0};
+            var n = (x.profit!=null ? x.profit : x.net) || 0;
+            W[k].n++; if(n>0) W[k].wins++; W[k].net += n;
+          });
+          var lt = $("legs_table"), L = d.legs || [], keys = [];
+          Object.keys(W).forEach(function(k){ keys.push(k); });
+          L.forEach(function(x){ if(keys.indexOf(x.label)<0) keys.push(x.label); });
+          if(keys.length){
+            var byLabel = {}; L.forEach(function(x){ byLabel[x.label] = x; });
+            lt.innerHTML = '<tr><th>Leg</th><th class="num">Trades<br><span style="font-weight:400;'+
+              'text-transform:none">in this record</span></th><th class="num">Win %</th>'+
+              '<th class="num">Net<br><span style="font-weight:400;text-transform:none">this record</span></th>'+
+              '<th class="num">Terminal<br><span style="font-weight:400;text-transform:none">wider counter</span></th>'+
+              '<th class="num">PF<br><span style="font-weight:400;text-transform:none">terminal</span></th></tr>' +
+              keys.map(function(k){
+                var w = W[k] || {n:0,wins:0,net:0}, c = byLabel[k] || {};
+                var wp = w.n ? (100.0*w.wins/w.n) : null;
+                return '<tr><td>'+esc(k)+'</td><td class="num">'+w.n+'</td>'+
+                  '<td class="num">'+(wp!=null?fmt(wp,1):"—")+'</td>'+
+                  '<td class="num '+cls(w.net)+'">'+sign(w.net)+'</td>'+
+                  '<td class="num">'+(c.trades!=null?c.trades:"—")+'</td>'+
+                  '<td class="num">'+(c.pf?fmt(c.pf,2):"—")+'</td></tr>';
+              }).join("");
+          } else { lt.innerHTML = '<tr><td colspan="6" class="sub">no leg data</td></tr>'; }
+        })
+        .catch(function(e){
+          $("age").textContent = "snapshot unreachable (" + e.message + ")";
+          $("age").className = "bad";
+          $("curve_note").textContent =
+            "live snapshot unreachable right now — the record continues in the terminal and this "+
+            "page will show it again on the next refresh";
+        });
+    })();
+    </script>
+
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <strong style="color:var(--txt)">GoldPortfolioEA</strong> &mdash; MT5 gold EA and
+      validation work. Built and measured on a frozen window; every number reconciles to
+      the platform's own report.
+    </div>
+    <div>
+      <a href="index.html">Overview</a> &middot;
+      <a href="services.html">Services</a> &middot;
+      <a href="validation.html">Validation</a> &middot;
+      <a href="rejected.html">Rejected</a> &middot;
+      <a href="contact.html">Contact</a>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:14px;font-size:12.5px;color:#78899a">
+    No profit promises. Trading involves risk of loss. Nothing here is investment advice.
+  </div>
+</footer>
+</body>
+</html>

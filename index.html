@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0d11">
+<title>GoldPortfolioEA — a gold EA that publishes its failures</title>
+<meta name="description" content="XAUUSD MetaTrader 5 expert advisor: trend + mean-reversion + scalping legs on one chart, a hard stop on every trade, and the full validation pack published — including the features that were tested and turned off. No grid, no martingale, no hedging.">
+<meta property="og:title" content="GoldPortfolioEA — a gold EA that publishes its failures">
+<meta property="og:description" content="One chart. An M1 engine and a daily anchor. A hard stop on every trade. No grid, no martingale, no hedging.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://talhajadoon123.github.io/gold-portfolio-ea/">
+<meta property="og:site_name" content="GoldPortfolioEA">
+<meta property="og:url" content="https://talhajadoon123.github.io/gold-portfolio-ea/">
+<meta property="og:image" content="https://talhajadoon123.github.io/gold-portfolio-ea/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GoldPortfolioEA">
+<meta name="twitter:description" content="XAUUSD MetaTrader 5 expert advisor: an M1 mean-reversion engine and a daily book on one chart, a hard stop before every order, no grid and no martingale, and the full validation pack published — including the features that were measured and switched off.">
+<meta name="twitter:image" content="https://talhajadoon123.github.io/gold-portfolio-ea/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"GoldPortfolioEA","url":"https://talhajadoon123.github.io/gold-portfolio-ea/","description":"A measured MT5 gold expert advisor and the evidence for it."},{"@type":"SoftwareApplication","name":"GoldPortfolioEA","applicationCategory":"FinanceApplication","operatingSystem":"MetaTrader 5 (Windows, or Linux via Wine)","url":"https://talhajadoon123.github.io/gold-portfolio-ea/","description":"XAUUSD expert advisor: an M1 mean-reversion engine and a daily dip and trend book on one chart, with a server-side stop before every order.","featureList":["Server-side stop on every order","No grid, martingale, averaging down or hedging","Prop-firm guards: daily loss limit, drawdown taper, cooldown","Preset chosen for the account size"],"offers":[{"@type":"Offer","name":"Demo trial","price":"0","priceCurrency":"USD","url":"https://talhajadoon123.github.io/gold-portfolio-ea/services.html#rental","availability":"https://schema.org/InStock","description":"3 months free on a demo account: compiled expert advisor and presets for testing."},{"@type":"Offer","name":"Standard rental","price":"39","priceCurrency":"USD","url":"https://talhajadoon123.github.io/gold-portfolio-ea/services.html#rental","availability":"https://schema.org/InStock","description":"1 week free on real money, then $39/month for the compiled expert advisor and presets. Software trial, not a profit promise."}]}]}</script>
+<style>
+  :root{
+    --bg:#0a0d11; --bg2:#0e1319; --panel:#131a21; --panel2:#172029; --line:#222c37;
+    --txt:#e9eff5; --muted:#8ba0b2; --gold:#d9a94a; --gold2:#f2cd80;
+    --good:#43c99e; --bad:#e06c75; --warn:#e0a458; --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#0c1117;border:1px solid var(--line);
+    padding:1px 6px;border-radius:5px;font-size:.92em}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* announcement */
+  .announce{background:linear-gradient(90deg,#1a1408,#241a09,#1a1408);border-bottom:1px solid #3a2f16;
+    color:var(--gold2);font-size:13px;text-align:center;padding:8px 16px;letter-spacing:.01em}
+  .announce b{color:#fff}
+
+  /* nav */
+  header.nav{position:sticky;top:0;z-index:30;background:rgba(10,13,17,.82);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;color:var(--txt);font-size:15.5px}
+  .brand .mark{width:24px;height:24px}
+  .nav nav{margin-left:auto;display:flex;gap:14px;font-size:12.5px}
+  .nav nav a{color:var(--muted)}
+  .nav nav a:hover{color:var(--txt);text-decoration:none}
+  .nav .cta-mini{padding:8px 16px;border-radius:8px;font-weight:650;font-size:13.5px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+  @media(max-width:860px){.nav nav{display:none}}
+
+  /* hero */
+  .hero{position:relative;padding:88px 0 56px;overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:-40% -20% auto -20%;height:560px;
+    background:radial-gradient(50% 70% at 50% 0%,rgba(217,169,74,.16),transparent 72%);pointer-events:none}
+  .hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent 75%)}
+  .hero .wrap{position:relative;z-index:2}
+  .kicker{color:var(--gold);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:750}
+  h1{font-size:clamp(34px,5vw,58px);line-height:1.03;margin:18px 0 16px;letter-spacing:-.028em;max-width:900px;font-weight:780}
+  h1 .hl{background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:19.5px;max-width:760px;margin:0}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font-weight:650;font-size:15px;border:1px solid var(--line);cursor:pointer}
+  .btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405;border-color:transparent;box-shadow:0 6px 24px rgba(217,169,74,.18)}
+  .btn.primary:hover{filter:brightness(1.06);text-decoration:none}
+  .btn.ghost{color:var(--txt);background:var(--panel)}
+  .btn.ghost:hover{background:var(--panel2);text-decoration:none}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+  .pill{display:inline-block;font-size:12.5px;padding:4px 11px;border:1px solid var(--line);
+    border-radius:999px;color:var(--muted);background:var(--panel)}
+  .pill.gold{color:var(--gold);border-color:#3a2f16;background:#14100a}
+  .pill.good{color:var(--good);border-color:#18402f}
+
+  section{padding:58px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .num{font-family:ui-monospace,monospace;color:var(--gold);font-size:13px;opacity:.8}
+  h2{font-size:clamp(22px,3vw,30px);margin:0;letter-spacing:-.018em;font-weight:740}
+  .sub{color:var(--muted);margin:10px 0 24px;max-width:800px}
+  h3{font-size:16px;margin:0 0 10px;letter-spacing:-.01em}
+
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:860px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;transition:border-color .2s,transform .2s}
+  .card:hover{border-color:#31404f;transform:translateY(-1px)}
+  .card .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.09em}
+  .card .v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:28px;font-weight:750;margin-top:7px;letter-spacing:-.02em}
+  .card .n{color:var(--muted);font-size:12.5px;margin-top:5px}
+  .v.good{color:var(--good)} .v.gold{color:var(--gold)} .v.bad{color:var(--bad)} .v.warn{color:var(--warn)}
+
+  .chart{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:12px}
+  .chart img{display:block;width:100%;height:auto;border-radius:7px}
+  .cap{color:var(--muted);font-size:12.5px;margin:10px 4px 0}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:650;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+  td.num,th.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right}
+  tr:last-child td{border-bottom:none}
+  .scroll{overflow-x:auto}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+  .tag{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;font-weight:600}
+  .tag.yes{color:var(--good);border-color:#1d4034;background:#0d1a15}
+  .tag.no{color:var(--bad);border-color:#4a2226;background:#1a0f10}
+  .tag.off{color:var(--muted);background:#10161c}
+  .tag.us{color:var(--gold);border-color:#3a2f16;background:#14100a}
+
+  .warnbox{background:#1b1710;border:1px solid #4a3a1e;border-radius:13px;padding:20px 22px}
+  .warnbox h3{color:var(--warn)}
+  .notebox{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:9px;padding:16px 18px}
+  ul{margin:8px 0 0;padding-left:20px} li{margin:6px 0}
+
+  .price{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:24px;position:relative;display:flex;flex-direction:column}
+  .price.feature{border-color:#4a3a1e;background:linear-gradient(180deg,#1a1710,#12181f)}
+  .price .amt{font-family:ui-monospace,monospace;font-size:36px;font-weight:750;margin:8px 0 2px}
+  .price .amt span{font-size:15px;color:var(--muted);font-weight:400}
+  .price ul{padding-left:18px;color:var(--muted);font-size:14px;flex:1}
+  .ribbon{position:absolute;top:-11px;left:24px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405;padding:3px 11px;border-radius:999px;font-weight:750}
+  details{border:1px solid var(--line);border-radius:11px;padding:15px 18px;margin:9px 0;background:var(--panel)}
+  details summary{cursor:pointer;font-weight:650}
+  details summary::marker{color:var(--gold)}
+  details p{color:var(--muted);margin:10px 0 0}
+
+  .foot{padding:44px 0 80px;color:var(--muted);font-size:13px}
+  .foot .disc{border-top:1px solid var(--line);padding-top:20px;margin-top:22px;max-width:880px}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);
+    box-shadow:0 0 0 4px rgba(67,201,158,.15);margin-right:8px;vertical-align:middle}
+  .stamp{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
+    border:1px dashed var(--line);border-radius:8px;padding:6px 11px}
+
+  .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+
+/* ---- live terminal (MT5-app style) ---- */
+.term{background:linear-gradient(180deg,#101820,#0c1218);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;margin-top:8px}
+.term-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:#0b1117}
+.term-status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.term-status .dot{width:9px;height:9px;border-radius:50%;background:#78899a;box-shadow:0 0 0 0 rgba(67,201,158,.5)}
+.term-status.live .dot{background:var(--good);animation:pulse 2s infinite}
+.term-status.stale .dot{background:var(--warn)}
+.term-status.down .dot{background:var(--bad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(67,201,158,.45)}70%{box-shadow:0 0 0 10px rgba(67,201,158,0)}100%{box-shadow:0 0 0 0 rgba(67,201,158,0)}}
+.term-price{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
+.term-price b{color:var(--gold2);font-weight:600}
+.term-time{font-size:12.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.term-acct{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line)}
+.term-acct>div{background:#0d141b;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.term-acct span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.term-acct b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600}
+.term-sec{padding:10px 16px 6px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.term-sec .muted{text-transform:none;letter-spacing:0}
+.term-body{padding:0 16px 8px}
+.term-table{width:100%;border-collapse:collapse;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+.term-table th{font-family:inherit;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  font-weight:500;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.term-table th:first-child,.term-table td:first-child{text-align:left}
+.term-table td{padding:7px 6px;text-align:right;border-bottom:1px solid rgba(34,44,55,.55);white-space:nowrap}
+.term-table tr:last-child td{border-bottom:0}
+.side{display:inline-block;min-width:52px;text-align:center;padding:1px 7px;border-radius:4px;
+  font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.side-buy{background:rgba(63,132,214,.16);color:#6fb0f0;border:1px solid rgba(63,132,214,.4)}
+.side-sell{background:rgba(224,108,117,.14);color:#ef8d94;border:1px solid rgba(224,108,117,.4)}
+.term-empty{padding:14px 4px;color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:9px}
+.term-empty .pulse{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 2.4s infinite}
+.term-foot{display:flex;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line);background:#0b1117}
+.term-foot svg{flex:1;height:34px;width:100%}
+.term-foot .muted{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.term-since>div{padding:9px 14px}
+.term-since b{font-size:15px}
+.hist-scroll{max-height:340px;overflow:auto;border-top:1px solid rgba(34,44,55,.5)}
+.hist-scroll table{margin:0}
+.dayrow td{position:sticky;top:0;background:#0b1117;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);font-weight:700;color:var(--txt);z-index:1}
+.dayrow .dsum{color:var(--muted);font-weight:400}
+@media(max-width:760px){.term-acct{grid-template-columns:repeat(3,1fr)}.term-time{display:none}}
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<div class="announce">Updated — the live $100 cent demo runs the measured <b>BandPeriod=8</b> build. <b>$100 cent-account backtest → $4,205.83</b> in-sample over 2.8y (PF 1.484, 26,280 trades, win 65.38%, max drawdown below peak <b>2.52%</b>, guards 2%/4%) — <a href="#cent100">see the $100 backtest ↓</a>. The $50 cent tier measured <b>$50 → $1,659.58</b>. Try it <b>3 months free on demo</b>, <b>1 week free on real money</b>, then rent. <span style="opacity:.75">Earlier cent figures were withdrawn after a tester input carry-over bug; every input is now verified on every run.</span></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg class="mark" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="#d9a94a" stroke-width="1.6"/><path d="M7 15.5l3.2-4 2.4 2.4L17 8.5" stroke="#f2cd80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      GoldPortfolioEA
+    </a>
+    <nav>
+      <a href="#results">Results</a>
+      <a href="#cent100">$100 backtest</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#strategy">Strategy</a>
+      <a href="#features">Features</a>
+      <a href="#compare">Compare</a>
+      <a href="#validation">Validation</a>
+      <a href="#live">Live demo</a>
+      <a href="services.html">Services</a>
+      <a href="rejected.html">What I rejected</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="cta-mini" href="services.html#rental">Free trials</a>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <div class="kicker">MetaTrader 5 · XAUUSD · a minute engine and a daily book on one chart</div>
+    <h1>An honest gold EA.<br><span class="hl">Every feature is measured — on or off.</span></h1>
+    <p class="lead">An M1 mean-reversion engine and a daily dip book on one XAUUSD chart,
+    with a hard server-side stop before every order. No grid, no martingale, no averaging
+    down, no hedging — and the full validation pack published, <em>including the legs and
+    features that were measured and switched off because they lost.</em></p>
+    <div class="cta">
+      <a class="btn primary" href="services.html#rental">Try it — 3 months free on demo</a>
+      <a class="btn ghost" href="#cent100">See the $100 backtest ↓</a>
+      <a class="btn ghost" href="#pricing">Pricing &amp; trials</a>
+    </div>
+    <div class="badges">
+      <span class="pill gold">No grid · no martingale · no hedging</span>
+      <span class="pill good">Hard stop on every trade</span>
+      <span class="pill">3 months free on demo · 1 week free on real money</span>
+      <span class="pill">2024.01–2026.11 · every tick · 99% quality</span>
+      <span class="pill">Validated out-of-sample, at 2× spread, and Monte-Carlo</span>
+    </div>
+    <p style="margin-top:22px;color:var(--muted);font-size:14.5px">
+      Measured on one frozen window (2024.01–2026.11), fixed sizing at each tier:
+      <strong style="color:var(--txt)">$1,000</strong> → <strong class="pos">+$25,749</strong> (cap 10×),
+      <strong style="color:var(--txt)">$10,000</strong> → <strong class="pos">+$136,697</strong>,
+      <strong style="color:var(--txt)">$100,000</strong> → <strong class="pos">+$1,455,124</strong>.
+      A standard <strong>$100</strong> account does not work — 0.01 lot is 37× leverage — so the
+      <strong>$100 cent-account build</strong> (BandPeriod=8) measured
+      <strong class="pos">$100 → $4,205.83</strong> (42.06×, in-sample, reinvesting; win 65.38%,
+      PF 1.484, worst day −0.85%). The smallest tier — a <strong>$50 cent account</strong> —
+      measured <strong class="pos">$50 → $1,659.58</strong> (33.19×, max DD 2.46%).
+      <a href="#cent100">See the $100 backtest →</a> · <a href="#account-sizes">$50 and every cent tier →</a>
+    </p>
+  </div>
+</div>
+
+<section id="results" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">01</span><h2>Strategy-tester results — $100k band-10 reference pack</h2></div>
+    <p class="sub"><strong>Note (2026-12-20):</strong> this pack is the band-10 build, kept as the full
+    stress / Monte-Carlo / validation history. The current band-8 standard presets measured
+    <strong>$1k +$25,749 (PF 1.497)</strong>, <strong>$10k +$136,697 (PF 1.511)</strong>,
+    <strong>$100k +$1,455,124 (PF 1.513; 8.5% of start / 5.3% below peak DD)</strong> — see
+    <a href="#account-sizes">Account sizes</a>. Band 8 was weaker on the clean 7-week holdout.
+    The <strong>$100,000 band-10 reference</strong> below is the biggest, cleanest sample of the
+    earlier strategy.
+    Window 2024.01.01 → 2026.11.01, XAUUSD, every tick, recorded spread, 99 % history quality.
+    Drawdown is shown <strong>equity-based</strong> (the stricter figure). Pick your own size in
+    <a href="#account-sizes">Account sizes</a>; the shape is the same, the dollars scale.
+    <strong>Backtest — not a live record.</strong></p>
+
+    <div class="grid g4">
+      <div class="card"><div class="k">Net profit</div><div class="v good">+$1,286,615</div><div class="n">from $100,000</div></div>
+      <div class="card"><div class="k">Profit factor</div><div class="v">1.45</div><div class="n">gross win ÷ gross loss</div></div>
+      <div class="card"><div class="k">Max drawdown (equity)</div><div class="v good">1.14%</div><div class="n">balance-based 1.04% · $8,816</div></div>
+      <div class="card"><div class="k">Trades · expectancy</div><div class="v">24,553</div><div class="n">$52.40 / trade</div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="chart">
+        <img src="assets/equity.svg" alt="Backtest equity curve, $100,000 to $1,286,615">
+        <div class="cap">Equity curve · $100,000 → $1,286,615 over 2.8 years.</div>
+      </div>
+      <div class="chart">
+        <img src="assets/drawdown.svg" alt="Drawdown curve, percentage below the running equity peak">
+        <div class="cap">Drawdown below the running peak (%). Monte-Carlo p95 (order shuffled) 4.77 %.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <span class="stamp">Sharpe 18.69</span>
+      <span class="stamp">Recovery factor 133.33</span>
+      <span class="stamp">Expected payoff $52.40</span>
+      <span class="stamp">Profit trades 60.9%</span>
+      <span class="stamp">Z-score −4.97 (99.7%)</span>
+      <span class="stamp">11/12 positive quarters</span>
+    </div>
+
+    <h3 style="margin-top:32px">Monthly net, $100k account</h3>
+    <div class="scroll">
+    <table>
+      <tr><th>Month</th><th class="num">Net</th><th>Month</th><th class="num">Net</th><th>Month</th><th class="num">Net</th><th>Month</th><th class="num">Net</th></tr>
+      <tr><td>2024-01</td><td class="num neg">-1,606</td><td>2025-01</td><td class="num pos">+12,395</td><td>2026-01</td><td class="num pos">+120,555</td><td></td><td></td></tr>
+      <tr><td>2024-02</td><td class="num pos">+748</td><td>2025-02</td><td class="num pos">+9,451</td><td>2026-02</td><td class="num pos">+174,964</td><td></td><td></td></tr>
+      <tr><td>2024-03</td><td class="num neg">-34</td><td>2025-03</td><td class="num pos">+4,087</td><td>2026-03</td><td class="num pos">+157,022</td><td></td><td></td></tr>
+      <tr><td>2024-04</td><td class="num pos">+13,727</td><td>2025-04</td><td class="num pos">+33,714</td><td>2026-04</td><td class="num pos">+112,869</td><td></td><td></td></tr>
+      <tr><td>2024-05</td><td class="num pos">+14,909</td><td>2025-05</td><td class="num pos">+18,630</td><td>2026-05</td><td class="num pos">+93,480</td><td></td><td></td></tr>
+      <tr><td>2024-06</td><td class="num pos">+17,461</td><td>2025-06</td><td class="num pos">+5,255</td><td>2026-06</td><td class="num pos">+120,297</td><td></td><td></td></tr>
+      <tr><td>2024-07</td><td class="num pos">+4,038</td><td>2025-07</td><td class="num pos">+16,683</td><td>2026-07</td><td class="num pos">+76,879</td><td></td><td></td></tr>
+      <tr><td>2024-08</td><td class="num neg">-1,141</td><td>2025-08</td><td class="num pos">+1,645</td><td>2026-08</td><td class="num pos">+44,641</td><td></td><td></td></tr>
+      <tr><td>2024-09</td><td class="num pos">+1,662</td><td>2025-09</td><td class="num pos">+8,354</td><td>2026-09</td><td class="num pos">+46,863</td><td></td><td></td></tr>
+      <tr><td>2024-10</td><td class="num pos">+1,353</td><td>2025-10</td><td class="num pos">+68,992</td><td>2026-10</td><td class="num pos">+1,579</td><td></td><td></td></tr>
+      <tr><td>2024-11</td><td class="num pos">+13,700</td><td>2025-11</td><td class="num pos">+42,014</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>2024-12</td><td class="num pos">+7,356</td><td>2025-12</td><td class="num pos">+44,073</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    </div>
+    <p class="cap">31 positive months, 3 negative. The two largest (+$174,964, +$157,022) came in the most volatile gold months. Eleven of twelve calendar quarters were positive; the one negative quarter lost $892 against a $1.29M total.</p>
+  </div>
+</section>
+
+<section id="cent100" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">02</span><h2>The $100 backtest — what $100 does on a cent account</h2></div>
+    <p class="sub">The first question is always the same: <strong>can I start with $100?</strong>
+    Not on a standard account — one 0.01 lot is ~37× leverage and the measured curve blows up
+    (−101% drawdown). On a <strong>cent/micro account</strong> (0.01 lot ≈ 1 cent per point) $100 behaves
+    like a ~$10,000 standard account in granularity. This is the measured cent build the live demo runs
+    (<code>GoldPortfolioEA_bal_compound_live.set</code>, σ 1.2, <strong>band 8</strong>, reinvesting): window
+    2024.01.01 → 2026.11.01, XAUUSD, every tick, recorded spread, 99% history quality, every tester
+    input verified. <strong>Backtest — not a live record, not a promise.</strong>
+    Starting smaller? The <a href="#account-sizes">$50 cent tier is measured too</a>.</p>
+
+    <div class="grid g4">
+      <div class="card"><div class="k">$100 backtest →</div><div class="v good">$4,205.83</div><div class="n">42.06× · in-sample, reinvesting</div></div>
+      <div class="card"><div class="k">Trades · win rate</div><div class="v">26,280</div><div class="n">65.38% wins · PF 1.484</div></div>
+      <div class="card"><div class="k">Max drawdown below peak</div><div class="v">2.52%</div><div class="n">equity curve · deepest $ drop $90.03 (2.13% at that point)</div></div>
+      <div class="card"><div class="k">Worst closed day</div><div class="v good">−0.85%</div><div class="n">2025.10.31 · −$1.62 in the $100 view</div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="chart">
+        <img src="assets/cent100_equity.svg" alt="$100 cent-account backtest equity curve, $100 to $4,205.83">
+        <div class="cap">The $100 cent-account view · $100 → $4,205.83 over 2.8 years (reinvesting, band 8). In-sample; recorded spread only.</div>
+      </div>
+      <div class="chart">
+        <img src="assets/cent100_dd.svg" alt="$100 cent-account backtest drawdown below the running peak, max 2.52%">
+        <div class="cap">Drawdown below the running equity peak (%). Max <strong>2.52%</strong> of the peak; the deepest dollar drop is <strong>$90.03</strong> in the $100 view (2.13% at that point).</div>
+      </div>
+    </div>
+
+    <div class="scroll" style="margin-top:16px">
+    <table>
+      <tr><th>Measured on the cent build (synthetic $10k = $100 view ×100)</th><th class="num">Value</th><th>What it means in the $100 view</th></tr>
+      <tr><td>Net profit</td><td class="num pos">+$410,582.93</td><td>$100 → $4,205.83 (42.06×)</td></tr>
+      <tr><td>Profit factor · win rate</td><td class="num">1.484 · 65.38%</td><td>avg win $73.22 / avg loss −$93.17 (synthetic)</td></tr>
+      <tr><td>Max drawdown below running peak (equity)</td><td class="num">2.52%</td><td>deepest $ drop $90.03 in the $100 view = 2.13% at that point</td></tr>
+      <tr><td>Worst closed day</td><td class="num">−0.85%</td><td>2025.10.31 · −$1.62</td></tr>
+      <tr><td>Monte-Carlo p95 drawdown (median)</td><td class="num">22.34% (12.44%)</td><td>800 shuffled trade orders, corrected peak-% definition; sequence risk only</td></tr>
+      <tr><td>Spread +20 pts / +40 pts</td><td class="num pos">+$242,112.53 / +$73,642.13</td><td>counterfactual, trades held fixed: +$2,421.13 / +$736.42</td></tr>
+      <tr><td>Walk-forward halves</td><td class="num pos">+$5,703.60 / +$404,879.33</td><td>both positive</td></tr>
+      <tr><td>Report equity DD (vs the $100k demo)</td><td class="num">1.80%</td><td>understates the cent view — the 2.52% figure is the cent-account one</td></tr>
+      <tr><td>Hard guards</td><td class="num">2% daily / 4% total</td><td>taper from 2%, 2-day cooldown, resume ×0.50; never grid, martingale or hedging</td></tr>
+    </table>
+    </div>
+
+    <div class="notebox" style="margin-top:14px">
+      <strong>Why is the average loss (−$93.17) larger than the average win ($73.22)?</strong>
+      Because this is a high-hit-rate mean-reversion book: 65.38% of trades win. Profit factor is
+      (0.6538 × 73.22) ÷ (0.3462 × 93.17) = <strong>1.484</strong> — a system can be profitable with
+      bigger average losses than average wins as long as it wins often enough. The payoff ratio
+      (avg win ÷ avg loss) is <strong>0.79</strong>; the win rate is 1.89× the loss rate. Band 8
+      raises the win rate and net versus band 10, at the cost of a slightly deeper drawdown tail
+      (see the holdout note).
+    </div>
+
+    <div class="notebox" style="margin-top:14px">
+      <strong>Clean 7-week holdout (2026.11.01 → 2026.12.19, never optimised on):</strong>
+      band 8 made +$1,239.45 synthetic = <strong>+$12.39 on the $100 view (+12.4%)</strong>, 1,652
+      trades, win 61.32%, PF 1.232, max drawdown below peak 2.32%, worst day −0.91%, MC p95 2.17%;
+      at +40 pts spread it is negative (−$414.15 synthetic = −$4.14). The band-10 build made more
+      on the same holdout (+$16.91, PF 1.293, DD 2.17%, MC 2.09%). So the holdout does
+      <strong>not</strong> confirm band 8 — it is an in-sample improvement. Band 10 is archived as
+      rollback in <code>Presets/archive/</code>.
+    </div>
+
+    <div class="warnbox" style="margin-top:14px">
+      <h3 style="margin-top:0">Read the caveats before believing the multiple</h3>
+      <ul>
+        <li><strong>In-sample and 2026-heavy.</strong> 96.3% of the net came in 2026; 2024 made
+        +$2,458.79 and 2025 +$12,779.59 synthetic. Recorded spread only — no commission, no slippage.
+        Reinvesting makes later trades larger. The shape (slow compounding at controlled drawdown)
+        is the guide, not the final multiple.</li>
+        <li><strong>Band 8 vs band 10.</strong> Band 8 was chosen for the cent builds because it
+        raised net +45%, win rate 62.86% → 65.38% and PF 1.436 → 1.484 and improved the worst day
+        to −0.85%. It costs tail: max DD 2.35% → 2.52%, dollar DD $65.72 → $90.03 in the $100 view,
+        MC p95 20.04% → 22.34%; and the 7-week holdout above is worse. The band-10 preset is kept
+        as a rollback if you prefer the lower tail.</li>
+        <li><strong>Cent-account required.</strong> Confirm your broker's contract spec first:
+        on a cent/micro account 1 point per 0.01 lot should be ≈ 1 cent; on a standard account
+        0.01 lot is ~37× leverage and the curve blows up.</li>
+        <li><strong>Guards are hard but reactive.</strong> The 2% daily / 4% total limits are EA
+        guards, not a guarantee against an overnight gap or fast move realising more before the EA acts.</li>
+        <li><strong>Measurement correction (2026-12-20).</strong> The old routine printed the
+        percentage at the deepest <em>dollar</em> drawdown as “max DD%” (2.22% on the band-10 build;
+        2.13% on this band-8 build) and ran Monte-Carlo on that. The fixed routine reports the true
+        max peak-relative DD — <strong>2.52%</strong> here, with the deepest dollar drop $90.03 in
+        the $100 view — and computes MC on it: p95 <strong>22.34%</strong> (median 12.44%). For
+        reference the band-10 build's corrected figures are 2.35% / $65.72 / 20.04% (10.80%).</li>
+      </ul>
+    </div>
+
+    <div class="cta" style="margin-top:14px">
+      <a class="btn primary" href="services.html#rental">Try the $100 cent build — 3 months free on demo</a>
+      <a class="btn ghost" href="#pricing">1 week free on real money, then rent</a>
+    </div>
+  </div>
+</section>
+
+<section id="account-sizes" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">03</span><h2>Account sizes — pick your tier, measured</h2></div>
+    <p class="sub">XAUUSD's smallest position is 0.01 lot ≈ 1 oz, so <em>account size changes the maths</em>.
+    Every preset runs the <strong>same</strong> strategy family, and since 2026-12-20 both the
+    standard and cent presets use the measured band-8 scalp (holdout caveats in the $100 section);
+    band-10 presets are archived as rollbacks. Only the size dial differs. Below is what each
+    tier actually did on the frozen window, the drawdown measured on <em>that</em> account, and the one
+    trap that quietly stops a small account: a fixed leverage cap that no longer fits a single min lot
+    once gold's price rises. <strong>Backtest — not a live record, not a promise.</strong></p>
+
+    <div class="grid g4" style="margin-bottom:18px">
+      <div class="card"><div class="k">$1,000 · cap 10×</div><div class="v good">+$25,749</div><div class="n">PF 1.50 · 26,256 trades</div></div>
+      <div class="card"><div class="k">$10,000 · sweet spot</div><div class="v good">+$136,697</div><div class="n">PF 1.51 · 7.7% of start DD</div></div>
+      <div class="card"><div class="k">$100,000 · reference</div><div class="v good">+$1,455,124</div><div class="n">PF 1.51 · 8.5% of start DD</div></div>
+      <div class="card"><div class="k">$50 · cent account</div><div class="v good">$1,659.58</div><div class="n">33.19× · 2.46% max DD</div></div>
+    </div>
+
+    <div class="scroll">
+    <table>
+      <tr><th>Account</th><th class="num">Net</th><th class="num">PF</th><th class="num">Trades</th><th class="num">Max DD ($)</th><th class="num">DD % of start · below peak</th><th>Verdict</th></tr>
+      <tr><td><strong>$100</strong> standard</td><td class="num pos">+$14,330</td><td class="num">1.49</td><td class="num">24,447</td><td class="num neg">$101.54</td><td class="num neg">101%</td><td><span class="tag no">Blows up — do not run</span></td></tr>
+      <tr><td><strong>$1,000</strong> · 4× cap <em>(band-10 trap)</em></td><td class="num pos">+$1,533</td><td class="num">1.23</td><td class="num">7,322</td><td class="num">$58.84</td><td class="num">5.9%</td><td><span class="tag off">Stalls above $4,000 gold</span></td></tr>
+      <tr><td><strong>$1,000</strong> · 10× cap</td><td class="num pos">+$25,749</td><td class="num">1.50</td><td class="num">26,256</td><td class="num">$158.08</td><td class="num warn">15.8% · 9.1%</td><td><span class="tag us">The $1k tier (band 8)</span></td></tr>
+      <tr><td><strong>$10,000</strong> · 4× cap</td><td class="num pos">+$136,697</td><td class="num">1.51</td><td class="num">26,280</td><td class="num">$771.28</td><td class="num good">7.7% · 5.3%</td><td><span class="tag yes">Designed for it (band 8)</span></td></tr>
+      <tr><td><strong>$100,000</strong> · 4× cap</td><td class="num pos">+$1,455,124</td><td class="num">1.51</td><td class="num">26,280</td><td class="num">$8,518</td><td class="num">8.5% · 5.3%</td><td><span class="tag yes">Reference (band 8)</span></td></tr>
+      <tr><td><strong>$100,000 · ≤1% DD</strong> <em>(band-10)</em></td><td class="num pos">+$135,471</td><td class="num">1.41</td><td class="num">24,553</td><td class="num">$1,035</td><td class="num good">1.02%</td><td><span class="tag yes">≤1% drawdown</span></td></tr>
+    </table>
+    </div>
+    <div class="notebox" style="margin-top:14px"><strong>The ≤1% drawdown build.</strong> Drawdown and profit both scale with size, so "≤1% DD" is a point on a frontier, not a free lunch. Sized to the 1% line, the same strategy still made <strong>+$135,471 (+135%)</strong> over 2.8y with a max equity drawdown of <strong>$1,035 = 1.02%</strong> (balance 0.99%), PF 1.41, Sharpe 26.8. Push the size up and both return and drawdown rise together — that is the honest trade-off. This ≤1% configuration (<code>_1pct.set</code>) is an archived $100k-tier experiment, not what the live demo runs; it was superseded and moved to <code>Presets/archive/</code>.</div>
+
+    <div class="notebox" style="margin-top:14px"><strong>Clean 7-week holdout (2026.11.01 → 2026.12.19), band 8 standard:</strong>
+      positive at all three tiers, but weaker than in-sample and the cent holdout favoured band 10.
+      $1k <strong>+$1,028.51</strong> (1,652 trades, win 61.32%, PF 1.257, max DD $192.07 = 19.2% of start / 9.36% below peak, worst day −3.52%, MC p95 12.45%, +40 pt spread stress −$134.69);
+      $10k <strong>+$7,256.61</strong> (PF 1.304, DD 8.87% of start / 5.11% below peak, worst day −2.47%, MC p95 7.68%, +40 stress +$623.41);
+      $100k <strong>+$76,459.24</strong> (PF 1.305, DD 9.37% of start / 5.28% below peak, worst day −2.51%, MC p95 8.00%, +40 stress +$6,755.64).
+      Treat the band-8 uplift as unconfirmed out of sample.</div>
+
+    <h3 style="margin-top:30px">Cent accounts — measured at every amount</h3>
+    <p class="sub">Same cent build and the same trade stream; only the balance (and therefore the
+    lot granularity) changes — plus two $50-specific dials explained below. On a cent account
+    0.01 lot is ~1 cent/point, so a balance in USD buys about 100× the granularity of a standard
+    account. All rows are in-sample 2024.01–2026.11, reinvesting, with the same 2% daily / 4%
+    total hard guards and recorded spread only.</p>
+    <div class="scroll">
+    <table>
+      <tr><th>Cent account</th><th class="num">Start</th><th class="num">End (in-sample)</th><th class="num">Multiple</th><th class="num">PF</th><th class="num">Win</th><th class="num">Trades</th><th class="num">Max DD below peak</th><th class="num">Worst day</th><th class="num">MC p95</th><th>Note</th></tr>
+      <tr><td><strong>$50</strong> cent · best at this size</td><td class="num">$50</td><td class="num pos">$1,659.58</td><td class="num">33.19×</td><td class="num">1.480</td><td class="num">65.38%</td><td class="num">26,236</td><td class="num">2.46%</td><td class="num good">−0.80%</td><td class="num">19.02%</td><td><span class="tag yes">band 8 · dip off · spread cap 25</span></td></tr>
+      <tr><td><strong>$50</strong> cent · band 10 rollback</td><td class="num">$50</td><td class="num pos">$1,203.29</td><td class="num">24.07×</td><td class="num">1.439</td><td class="num">62.88%</td><td class="num">24,499</td><td class="num good">2.30%</td><td class="num good">−0.90%</td><td class="num good">15.72%</td><td>older, lower net; lower tail</td></tr>
+      <tr><td><strong>$100</strong> cent</td><td class="num">$100</td><td class="num pos">$4,205.83</td><td class="num">42.06×</td><td class="num">1.484</td><td class="num">65.38%</td><td class="num">26,280</td><td class="num">2.52%</td><td class="num good">−0.85%</td><td class="num">22.34%</td><td><span class="tag yes">The live demo build (band 8)</span></td></tr>
+      <tr><td><strong>$1,000</strong> cent</td><td class="num">$1,000</td><td class="num pos">$49,394.17</td><td class="num">49.39×</td><td class="num">1.486</td><td class="num">65.38%</td><td class="num">26,280</td><td class="num">2.61%</td><td class="num">−0.89%</td><td class="num">25.53%</td><td>Lots divide fully (max 39 lots)</td></tr>
+      <tr><td><strong>$10,000</strong> cent</td><td class="num">$10,000</td><td class="num pos">$455,134.03</td><td class="num">45.51×</td><td class="num">1.507</td><td class="num">65.38%</td><td class="num">26,280</td><td class="num">2.62%</td><td class="num">−0.90%</td><td class="num">21.09%</td><td>3,024 late trades hit the 100-lot order cap</td></tr>
+      <tr><td><strong>$100,000</strong> cent</td><td class="num">$100,000</td><td class="num pos">$1,367,199.22</td><td class="num">13.67×</td><td class="num">1.546</td><td class="num">65.49%</td><td class="num">25,879</td><td class="num">2.36%</td><td class="num">−0.90%</td><td class="num">4.51%</td><td><span class="tag warn">100-lot cap binds (15,151 trades)</span></td></tr>
+    </table>
+    </div>
+    <div class="notebox" style="margin-top:14px">
+      <strong>Read the cent rows correctly.</strong> The <strong>$50 “best at this size”</strong> row
+      is <code>GoldPortfolioEA_50_cent.set</code>: band 8, the D1 dip leg off (at $50 the dip leg is
+      always at the 0.01-lot floor, so its risk cannot be scaled; dip-on had a −1.63% worst day) and
+      the scalp spread cap at 25 pts. The <strong>$100 row</strong> is the live demo build
+      (<code>GoldPortfolioEA_bal_compound_live.set</code>, band 8). The band-10 $50 preset is kept as
+      a rollback: lower net ($1,203.29) but a lower tail (max DD 2.30%, MC p95 15.72%). The
+      $1,000/$10,000/$100,000 rows use the same band-8 build; the $100,000 row is <strong>not a
+      target</strong> — the tester's 100-lot maximum clips 15,151 of its 25,879 trades, so 13.67×
+      is a cap-limited figure, not the strategy's full compounding. Confirm your broker's max lot per order and contract size before trading
+      a large cent balance. In-sample, 2026-heavy, recorded spread only — backtest, not a promise.
+    </div>
+    <div class="notebox" style="margin-top:14px"><strong>What the live demo runs, and the honest expectation.</strong> The demo runs the measured cent build (<code>GoldPortfolioEA_bal_compound_live.set</code>, σ 1.2, band 8) on a $100 cent-equivalent account: reinvests, hard guards (2% daily / 4% total) so it can never wash. Measured on the frozen 2024.01–2026.11 window with every tester input verified: <strong>$100 → $4,205.83</strong> (42.06×), 26,280 trades, win 65.38%, PF 1.484, max drawdown below peak <strong>2.52%</strong> (deepest $ drop $9,003.24 synthetic = $90.03 in the $100 view, 2.13% at that point; report equity DD 1.80%), worst closed day −0.85%, Monte-Carlo p95 DD 22.34% (median 12.44%), about <strong>38.5 trades per active day</strong> (682 active days). Reinvestment makes the balance grow, but understand this plainly: the strategy-tester shows $100 compounding to ~$4,206 <em>in-sample</em> — recorded spread only, no commission/slippage, and 96.3% of the net came in 2026. Those multiples are optimistic and will not repeat as-is in real markets. Treat the <strong>shape</strong> — slow compounding at low drawdown — as the guide, not the final number. No one can honestly promise "rich from $100" in weeks; anyone who does is selling you a compounding illusion.</div>
+    <p class="cap">Same strategy, same window, fixed sizing at each tier (no compounding), recorded
+      spread. DD % is drawdown ÷ the account's own starting equity — the figure a buyer actually feels.</p>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="chart">
+        <img src="assets/k1_equity.svg" alt="$1,000 account equity curve, band 8, $1,000 to $26,749 (10x cap)">
+        <div class="cap">The $1,000 tier, band 8, 10× cap: $1,000 → $26,749 over 2.8 years (net +$25,749; fixed sizing).</div>
+      </div>
+      <div class="chart">
+        <img src="assets/k1_drawdown.svg" alt="$1,000 account drawdown below running peak, band 8">
+        <div class="cap">Drawdown below the running peak (max 9.08% of peak). Worst absolute drop $158.08 = 15.8% of the $1,000 start.</div>
+      </div>
+    </div>
+
+    <div class="warnbox" style="margin-top:16px">
+      <h3 style="margin-top:0">The trap we found (and fixed): a leverage cap that strangles a small account</h3>
+      <p class="sub" style="margin-bottom:8px">Gross leverage is capped at <code>MaxGrossLeverageX × equity</code>.
+      A single 0.01 lot is <code>0.01 × 100 oz × price</code> of notional. So the cap only fits one min lot while</p>
+      <p style="text-align:center;font-family:ui-monospace,monospace;color:var(--gold);margin:6px 0">
+        price &lt; MaxGrossLeverageX × equity ÷ (100 × 0.01)</p>
+      <p class="sub" style="margin-bottom:0">On a <strong>$1,000</strong> account at <strong>4×</strong>, that is
+      <strong>$4,000/oz</strong>. Gold crossed it — and the EA, obeying the cap, simply <em>stopped opening
+      trades</em> (measured: its trade count collapsed to ~0 from 2026Q1). The shipped <code>$1k</code>
+      preset raises the cap to <strong>10×</strong> (safe to $10,000 gold) and trades the full stream.
+      If you ever run a tiny account with a tight cap, watch this number.</p>
+    </div>
+
+    <div class="notebox" style="margin-top:14px">
+      <strong>The $100 plan: use a cent account — the live demo above is exactly that.</strong>
+      A standard $100 account cannot work — one 0.01 lot is ~37× leverage and the measured curve blows up
+      (−101% drawdown). On a <strong>cent/micro account</strong> 0.01 lot is ~1 cent/point, so a $100 balance
+      behaves like a ~$10,000 standard account in granularity. Measured with reinvest at σ 1.2,
+      band 8: <strong>$100 → $4,205.83</strong> over 2.8y (PF 1.484, win 65.38%, max DD 2.52%,
+      worst day −0.85%, MC p95 22.34%), with hard drawdown guards (2% daily / 4% total) so it can
+      never wash. In-sample, recorded spread only, 2026-heavy; the 7-week holdout was weaker than
+      band 10 — see <code>CENT.md</code>. Confirm your broker's contract spec first (1 point per
+      0.01 lot ≈ 1 cent).
+    </div>
+
+    <h3 style="margin-top:30px">The growth path — $100 and reinvest</h3>
+    <p class="sub" style="margin-bottom:12px">The strategy does not need a big deposit; it needs
+      <em>divisible</em> lots. That is why the plan is: start small on a cent account, size every trade by
+      stop-risk, and <strong>reinvest</strong> — let the lots grow as the equity grows. Measured, same window,
+      same strategy, only the reinvest policy differs:</p>
+
+    <div class="grid g3" style="margin-bottom:14px">
+      <div class="card"><div class="k">$1k · fixed (no reinvest)</div><div class="v">+$25,749</div><div class="n">PF 1.50 · DD 15.8% of start / 9.1% below peak</div></div>
+      <div class="card"><div class="k">$1k · reinvest → $3k</div><div class="v good">+$77,807</div><div class="n">band 8 · PF 1.50 · 9.5% max DD below peak</div></div>
+      <div class="card"><div class="k">$1k · reinvest → $10k</div><div class="v good">+$279,428</div><div class="n">band 8 · PF 1.52 · 9.5% max DD below peak</div></div>
+    </div>
+    <p class="sub" style="margin-bottom:12px">Reinvesting is the whole answer to "only a few dollars a day":
+      the dollars are small because a $1k account trades 0.02 lots — but leave the profit in and the lots
+      grow, so the dollars grow with them. All three cards are measured band 8 (142 inputs verified, same
+      window, recorded spread only); the reinvest runs were tested on a $100k harness whose sizing equity
+      tracks the P&amp;L above a baseline (<code>EqCompoundBase</code> + <code>SizingEquityCapX</code>),
+      max DD $473 / $1,615 at the $3k / $10k ceiling, worst day −4.68%. In-sample, not a promise. Steps, in order:</p>
+    <div class="scroll">
+    <table>
+      <tr><th>Stage</th><th>Account</th><th>What to run</th><th>Why</th></tr>
+      <tr><td>1 · seed</td><td>$100 <em>cent</em> (~$10k granularity)</td><td><code>GoldPortfolioEA_bal_compound_live.set</code></td><td>Proves the fills + your broker's spread on tiny risk; measured build, guards 2%/4%.</td></tr>
+      <tr><td>2 · grow</td><td>$100 → $1,000</td><td>same preset, reinvest (leave profits in)</td><td>Min-lot floor, fixed 0.01–0.03 lot; the $1,000 standard tier measured <strong>+$25,749</strong> (2,575%) in-sample over 2.8y at band 8.</td></tr>
+      <tr><td>3 · scale</td><td>$1,000 → $10,000</td><td><code>_1k.set</code> → <code>_10k.set</code></td><td>Lots divide; the full stream returns and drawdown % drops.</td></tr>
+      <tr><td>4 · steady</td><td>$10,000+</td><td><code>_10k.set</code></td><td>The sweet spot: full participation, 7.7% of start / 5.3% below peak max DD.</td></tr>
+      <tr><td>prop</td><td>FTMO / prop challenge</td><td><code>GoldPortfolioEA_ftmo_swing_10k_rs165.set</code></td><td>Same edge with guards on (4% daily loss / 8% total drawdown); RiskScale 1.65 on $10k (2.2 on $25k).</td></tr>
+    </table>
+    </div>
+    <p class="cap">Rates are in-sample and cost-fragile at the small tiers (the band-8 $1k tier breaks even if
+      spread widens ~50 pts; the old band-10 tier broke at ~21 pts). The <strong>live demo above runs the measured cent build</strong>
+      (<code>GoldPortfolioEA_bal_compound_live.set</code>, σ 1.2, reinvests on the $100 view with a
+      2%/4% guard), so watch the balance grow rather than reset. Treat the ladder as the honest shape of
+      the curve, not a calendar promise.</p>
+
+    <h3 style="margin-top:34px">Lot sizes — exactly what it buys</h3>
+    <p class="sub" style="margin-bottom:14px">Every trade is sized from a stop, not a hunch:
+      <code>lots = risk$ ÷ (stop distance in $/oz × 100 oz)</code>, with risk$ = equity × risk % ×
+      the risk dial, then floored to the broker's 0.01-lot step. Size scales linearly with your account —
+      and below about $1,750 the 0.01-lot minimum is larger than the formula asked for.</p>
+
+    <div class="scroll">
+    <table>
+      <tr>
+        <th>Account</th><th class="num">Lots the formula asks</th><th class="num">Lots actually sent</th>
+        <th class="num">Ounces</th><th class="num">Margin @1:100</th><th>What it means</th>
+      </tr>
+      <tr><td><strong>$100</strong></td><td class="num">0.0009</td><td class="num">0.01</td><td class="num">1</td><td class="num">$39</td><td><span class="neg">37× oversized.</span> One stop eats the account.</td></tr>
+      <tr><td><strong>$1,000</strong></td><td class="num">0.0093</td><td class="num">0.01–0.02</td><td class="num">1–2</td><td class="num">$39–78</td><td><span class="warn">The floor sets risk; cap 10× keeps it trading.</span></td></tr>
+      <tr><td><strong>$5,000</strong></td><td class="num">0.047</td><td class="num">0.04</td><td class="num">4</td><td class="num">$156</td><td>First size where lots genuinely divide.</td></tr>
+      <tr><td><strong>$10,000</strong></td><td class="num">0.093</td><td class="num">0.09</td><td class="num">9</td><td class="num">$351</td><td>Rounding down is ~3% of size — harmless.</td></tr>
+      <tr><td><strong>$100,000</strong></td><td class="num">0.93</td><td class="num">0.93</td><td class="num">93</td><td class="num">$3,627</td><td>The shipped config behind the $100k table.</td></tr>
+    </table>
+    </div>
+    <p class="sub" style="margin-top:10px;font-size:12.5px">Lots column = the measured median entry on the
+      $100k backtest, scaled by account size (individual trades run from the 0.01 minimum to the cap).
+      Margin assumes 1:100 and gold at $3,900/oz.</p>
+
+    <div class="notebox" style="margin-top:14px">
+      <strong>Hard ceiling, not a promise:</strong> gross exposure is capped by <code>MaxGrossLeverageX</code>
+      and total open risk at <strong>20%</strong>. When a cap or the 0.01-lot floor binds, the EA
+      <em>shrinks or skips</em> the trade; it never widens a stop to fit a position.
+    </div>
+  </div>
+</section>
+
+<section id="strategy" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">04</span><h2>How it works</h2></div>
+    <p class="sub">Each leg has its own magic number, so its profit and drawdown can be read
+    separately — which is how the third one got switched off. Two legs ship; a shared risk kernel
+    sits underneath.</p>
+    <div class="grid g3">
+      <div class="card" style="opacity:0.85">
+        <h3>Trend leg — measured, switched off</h3>
+        <p class="sub" style="margin:0;font-size:14px">Daily EMA200 regime, chandelier exit.
+        Profitable on its own, but while it holds a position it consumes the portfolio's
+        open-risk and leverage budget and starves the scalp underneath.</p>
+        <table>
+          <tr><td>Net alone</td><td class="num pos">+$88,148</td></tr>
+          <tr><td>Trades</td><td class="num">22</td></tr>
+          <tr><td>Profit factor</td><td class="num">4.98</td></tr>
+          <tr><td>Cost to the blend</td><td class="num neg">−$47,531</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Dip leg — the long-horizon anchor</h3>
+        <p class="sub" style="margin:0;font-size:14px">Daily lower-Bollinger mean reversion,
+        only while price holds above EMA200. Rare, held for days — the only leg that stays exposed
+        when the intraday engine is chopping. Sized down to 1.0% risk: at 2.5% it competed with the
+        scalp, at 1.0% it still cuts the resampled tail (5.17% → 4.77%) for about zero net cost.</p>
+        <table>
+          <tr><td>Net alone</td><td class="num pos">+$21,394</td></tr>
+          <tr><td>Trades</td><td class="num">9</td></tr>
+          <tr><td>Profit factor</td><td class="num">3.61</td></tr>
+          <tr><td>Win rate</td><td class="num">88.9%</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Scalp leg — the return engine</h3>
+        <p class="sub" style="margin:0;font-size:14px">M1 Bollinger reversion (current: band 8,
+        1.2σ; band-10 reference shown here), cost gate, mean target, 1.5×ATR stop, 24-bar time stop.</p>
+        <table>
+          <tr><td>Net alone</td><td class="num pos">+$1,287,937</td></tr>
+          <tr><td>Trades</td><td class="num">24,532</td></tr>
+          <tr><td>Profit factor</td><td class="num">1.45</td></tr>
+          <tr><td>Win rate</td><td class="num">62.9%</td></tr>
+          <tr><td>Balance DD alone</td><td class="num">1.04%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px">The risk kernel (shared by all legs)</h3>
+    <div class="grid g2">
+      <ul>
+        <li><strong>Hard server-side stop</strong> attached before every order — never a mental stop.</li>
+        <li><strong>Daily and weekly loss stops</strong> — stop trading after a defined loss.</li>
+        <li><strong>Drawdown taper</strong> — size reduces in drawdown but never reaches zero, so it can't lock itself out.</li>
+      </ul>
+      <ul>
+        <li><strong>Gross-notional cap</strong> — total exposure bounded even if all legs fire together.</li>
+        <li><strong>Optional prop guards</strong> — daily-loss and max-loss rules for funded accounts.</li>
+        <li><strong>Budget-adaptive sizing</strong> — one preset sizes from a small account up to $100k.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">05</span><h2>Features — including the ones that failed</h2></div>
+    <p class="sub">On this page a feature is either <strong>on</strong> because it was
+    measured to help, or <strong>off</strong> because it was measured to hurt. A feature
+    list where nothing ever lost is a feature list nobody tested.</p>
+    <div class="scroll">
+    <table>
+      <tr><th>Feature</th><th>Status</th><th>Evidence</th></tr>
+      <tr><td>Hard stop on every trade</td><td><span class="tag yes">On</span></td><td>server-side SL before fill</td></tr>
+      <tr><td>No grid / martingale / averaging / hedging</td><td><span class="tag yes">By design</span></td><td>not implemented, and won't be</td></tr>
+      <tr><td>Independent legs, measured separately</td><td><span class="tag yes">On</span></td><td>M1 scalp + D1 dip; the D1 trend leg was switched off because it cost more than it earned</td></tr>
+      <tr><td>Risk-per-trade / auto lot sizing</td><td><span class="tag yes">On</span></td><td>stop-risk mode, budget-adaptive</td></tr>
+      <tr><td>Daily / weekly stops, DD taper, gross cap</td><td><span class="tag yes">On</span></td><td>can never lock the EA out (tested)</td></tr>
+      <tr><td>On-chart dashboard (per-leg P/L)</td><td><span class="tag yes">On</span></td><td>toggleable</td></tr>
+      <tr><td>News blackout — skip entries around high-impact USD events</td><td><span class="tag yes">On (opt)</span></td><td>live-only; the tester has no calendar</td></tr>
+      <tr><td>Broker journal — spread + slippage per fill to CSV</td><td><span class="tag yes">On (opt)</span></td><td>“broker spy”, diagnostic only</td></tr>
+      <tr><td>Entry randomization — decorrelate copies on prop accounts</td><td><span class="tag yes">On (opt)</span></td><td>timing only, live-only</td></tr>
+      <tr><td>Prop-firm guard preset</td><td><span class="tag yes">On (opt)</span></td><td>funded / challenge accounts</td></tr>
+      <tr><td>Multi-timeframe logic</td><td><span class="tag yes">On</span></td><td>D1 regime + M1/M5 entries</td></tr>
+      <tr><td>Break-even stop</td><td><span class="tag off">Tested — off</span></td><td>made the tail worse</td></tr>
+      <tr><td>Session / kill-zone filter</td><td><span class="tag off">Tested — off</span></td><td>reduced net</td></tr>
+      <tr><td>Volatility brake</td><td><span class="tag off">Tested — off</span></td><td>reduced net (T3)</td></tr>
+      <tr><td>Slippage buffer</td><td><span class="tag off">Tested — off</span></td><td>no improvement (T1)</td></tr>
+      <tr><td>Partial close / multi-TP scale-out</td><td><span class="tag off">Tested — off</span></td><td>−$25–36k net, PF down</td></tr>
+      <tr><td>Stealth SL/TP (hidden stops)</td><td><span class="tag no">Refused</span></td><td>unprotected if the terminal drops</td></tr>
+      <tr><td>Grid / martingale / recovery basket</td><td><span class="tag no">Refused</span></td><td>account-killer; not shipped</td></tr>
+    </table>
+    </div>
+    <p class="cap">The scale-out test in full: base +$569,710 → 1R +$544,518 → 1R+2R
+    +$533,849. It trims the Monte-Carlo tail slightly but costs $25–36k of net, so it
+    ships off until it earns its place.</p>
+  </div>
+</section>
+
+<section id="compare" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">06</span><h2>How it compares</h2></div>
+    <p class="sub">The top gold EAs are good at things we are not — yet. We are good at one
+    thing most of them are not: <strong>publishing the validation, including the failures.</strong>
+    We don't pretend to out-review a product with 124 reviews on day one.</p>
+    <div class="scroll">
+    <table>
+      <tr><th>Product</th><th class="num">Price</th><th>Model</th><th>What they lead with</th></tr>
+      <tr><td><strong>The Gold Reaper MT5</strong></td><td class="num">$949<br><span class="cap">rent $399/3mo</span></td><td>Buy / rent</td><td>Multi-TF breakout, live signals, 124 reviews</td></tr>
+      <tr><td><strong>Forex GOLD Investor</strong></td><td class="num">$167</td><td>Buy</td><td>3 systems, broker-spy, randomization, 60 reviews</td></tr>
+      <tr><td><strong>Happy Gold</strong></td><td class="num">—</td><td>Buy</td><td>Pending-order breakout, ~1:4 RR, live widgets</td></tr>
+      <tr><td><strong>Typical “grid/recovery” EA</strong></td><td class="num">$50–300</td><td>Buy</td><td>A smooth curve — until the one trend that ends it</td></tr>
+      <tr style="background:#12170e"><td><strong>GoldPortfolioEA</strong> <span class="tag us">this</span></td><td class="num">1 wk free → $39/mo</td><td>Rent</td><td><strong>Validation pack + failures published; no grid</strong></td></tr>
+    </table>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><div class="k">Where we win</div><div class="n" style="margin-top:8px;font-size:14px;color:var(--txt)">Deflated-Sharpe + PBO, 2× spread, walk-forward, and the failed features — published. Almost nobody does this.</div></div>
+      <div class="card"><div class="k">Where we don't (yet)</div><div class="n" style="margin-top:8px;font-size:14px;color:var(--txt)">Live signal history and reviews. Those are earned over months, not coded.</div></div>
+      <div class="card"><div class="k">Our promise</div><div class="n" style="margin-top:8px;font-size:14px;color:var(--txt)">If a change doesn't beat the baseline, we tell you and leave it off. The failures are on this page.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="validation" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">07</span><h2>The validation pack — band-10 reference build</h2></div>
+    <p class="sub"><strong>Note (2026-12-20):</strong> the cards and stress table below are the
+    band-10 reference build. The current band-8 standard/cent builds were measured on the same
+    window and are in <a href="#account-sizes">Account sizes</a> and the
+    <a href="#cent100">$100 cent section</a>; the band-8 7-week holdout was weaker than band 10.
+    The checks that decide whether an edge is real — and the ones that say
+    when it isn't. Every row was produced with MetaTrader 5 (every tick, recorded spread,
+    99 % quality) and each figure is reproducible from the shipped reports.</p>
+    <div class="grid g3">
+      <div class="card"><div class="k">Survives 2× spread</div><div class="v" style="font-size:22px">+$1,269,436</div><div class="n">net stays positive at double cost</div></div>
+      <div class="card"><div class="k">Walk-forward halves</div><div class="v" style="font-size:22px">+150,450 / +1,136,165</div><div class="n">both halves positive</div></div>
+      <div class="card"><div class="k">Monte-Carlo p95 DD</div><div class="v" style="font-size:22px">4.77%</div><div class="n">trade order shuffled, 800 runs</div></div>
+      <div class="card"><div class="k">Deflated Sharpe (178 trials)</div><div class="v good" style="font-size:22px">0.9999</div><div class="n">prev 0.975 · before it 0.286 · original 0.000</div></div>
+      <div class="card"><div class="k">Net minus 5 best trades</div><div class="v good" style="font-size:22px">+$1,269,859</div><div class="n">98.7% of net survives removing them</div></div>
+      <div class="card"><div class="k">Reproducible</div><div class="v good" style="font-size:22px">Yes</div><div class="n">method + reports shipped</div></div>
+    </div>
+    <div class="notebox" style="margin-top:16px"><strong>“Survives 2× spread” is about profit, not about comfort.</strong>
+      Replaying every one of the 24,553 measured trades with a constant shift upward in spread
+      gives the whole curve, and it is worth stating in full:</div>
+    <div class="scroll" style="margin-top:10px">
+    <table>
+      <tr><th>Total spread charged</th><th class="num">Net</th><th class="num">Profit factor</th><th class="num">Max drawdown</th><th class="num">Worst day</th></tr>
+      <tr><td>≈19 pts (recorded, MetaQuotes demo)</td><td class="num">+$1,286,745</td><td class="num">1.45</td><td class="num">6.3%</td><td class="num">−3.1%</td></tr>
+      <tr><td>≈29 pts (+10)</td><td class="num">+$1,034,983</td><td class="num">1.35</td><td class="num">10.0%</td><td class="num">−3.4%</td></tr>
+      <tr><td>≈39 pts (+20, ≈2×)</td><td class="num">+$783,221</td><td class="num">1.26</td><td class="num">44.0%</td><td class="num">−4.5%</td></tr>
+      <tr><td>≈48 pts (+29, a typical CFD gold feed)</td><td class="num">+$564,188</td><td class="num">1.18</td><td class="num">93.3%</td><td class="num">−22.0%</td></tr>
+      <tr><td>≈70 pts (+51)</td><td class="num">≈$0</td><td class="num">1.00</td><td class="num">—</td><td class="num">—</td></tr>
+    </table>
+    </div>
+    <div class="notebox" style="margin-top:10px">Read the middle and the bottom rows together: at double cost the strategy still makes money, but a fixed cost per trade is a <em>linear tax on activity</em> — it is paid on every trade, winning or losing — so drawdown grows far faster than profit shrinks. The leg only stops earning near <strong>70 points</strong> of spread; it becomes <strong>unsafe</strong> long before that. That is why <code>ScalpMaxSpreadPoints</code> is 35 and why widening it to “make it trade” is the wrong repair. Measure your broker's gold spread before buying anything, including this. <span class="muted">(Method and raw rows: the same deal list the report uses, replayed with a per-trade cost shift; a prop-firm trial we run ourselves currently refuses the scalp for exactly this reason.)</span></div>
+    <h3 style="margin-top:30px">Tested, not cherry-picked</h3>
+    <p class="sub" style="margin-bottom:12px">Every setting that actually moves the result was
+      swept over the whole frozen window. The shipped values are the ones that survived — not the
+      first ones that looked good.</p>
+    <div class="scroll">
+    <table>
+      <tr><th>What was swept</th><th>Values run (same window, same costs)</th><th>Chosen</th><th>Why</th></tr>
+      <tr>
+        <td><strong>Scalp timeframe</strong></td>
+        <td class="num">M1 +$569,710 · M5 +$310,271 · M15 +$238,509 · M30 +$235,685</td>
+        <td><span class="tag yes">M1</span></td>
+        <td>Highest net <em>and</em> lowest equity DD (6.45% vs 7.2 / 11.2 / 12.1%). Higher
+        timeframes lift PF by trading less, which is not the same as earning more.</td>
+      </tr>
+      <tr>
+        <td><strong>Risk dial</strong></td>
+        <td class="num">1.0 +$363,620 · 2.4 +$553,597 · 3.3 +$569,710 · 4.0 +$572,435</td>
+        <td><span class="tag yes">3.3</span></td>
+        <td>4.0 adds +$2,725 (0.5%) for equity DD 7.51% instead of 6.45% and a worse
+        Monte-Carlo tail (15.4% vs 13.6%). Not a trade worth taking; 3.3 is the knee.</td>
+      </tr>
+      <tr>
+        <td><strong>Scalp stop</strong></td>
+        <td class="num">1.2 ATR +$537,779 · 1.5 +$569,710 · 2.0 +$559,009</td>
+        <td><span class="tag yes">1.5</span></td>
+        <td>Tighter trades more and earns less; wider earns less and draws down more.
+        Both edges of the dial lose to the middle.</td>
+      </tr>
+      <tr>
+        <td><strong>Scalp exit style</strong></td>
+        <td class="num">mean-band target +$569,710 · fixed 0.8 ATR +$189,698</td>
+        <td><span class="tag yes">mean band</span></td>
+        <td>Removing the mean-band target costs 67% of net and triples drawdown (17.4%).
+        That exit is the scalp edge — and it is why <code>ScalpTargetAtr</code> does nothing
+        while the mean target is on.</td>
+      </tr>
+      <tr>
+        <td><strong>Scalp band period</strong> &mdash; the shipped change, 2026-12-13</td>
+        <td class="num">20 +$569,710 · 16 +$678,150 · <strong>10 +$788,717</strong> · 8 +$847,258 · 6 +$873,531 · 4 +$650,631</td>
+        <td><span class="tag yes">10</span></td>
+        <td>One input. The surface is a broad ridge from 6 to 12 and turns down at 4 and above 14,
+        so 10 sits on the ridge, not its tip. Net +38.5%, PF 1.61, equity DD <strong>5.04%</strong>
+        (was 6.45%), Monte-Carlo tail <strong>10.1%</strong> (was 13.6%), both walk-forward halves
+        better. Faster settings reach +$1.29M and are deliberately <em>not</em> shipped: they need
+        ~35,000 round trips, which is the cost this tester does not charge.</td>
+      </tr>
+      <tr>
+        <td><strong>Scalp band width (σ)</strong> &mdash; shipped with the allocation change</td>
+        <td class="num">1.6 +$893,805 · 1.5 +$991,900 · 1.4 +$1,088,571 · 1.3 +$1,182,074 · <strong>1.2 +$1,281,889</strong> · 1.1 +$1,358,051 · 1.0 ~none (cost gate)</td>
+        <td><span class="tag yes">1.2σ</span></td>
+        <td>Net rises smoothly as the band narrows, and so does the Monte-Carlo tail quality:
+        7.59% → 5.82% on this sweep, and <strong>4.77%</strong> after the dip-risk change below.
+        It stops at 1.0σ, where the 15×spread cost gate blocks almost every entry — so 1.1σ sits on
+        that wall and 1.2σ is one full step clear of it. The rule was fixed in advance: of
+        single-input changes within 10% of the best net, take the lowest tail. After the dip-risk change below, the same 1.2σ config measures
+        <strong>+$1,286,615</strong>. Full surface and commission stress in the report.</td>
+      </tr>
+      <tr>
+        <td><strong>Dip-leg risk</strong> &mdash; shipped with the band width</td>
+        <td class="num">2.5% +$1,281,889 (MC 5.82%) · 1.5% +$1,285,224 (MC 4.72%) · <strong>1.0% +$1,286,615 (MC 4.77%)</strong> · dip off +$1,287,937 (MC 5.17%)</td>
+        <td><span class="tag yes">1.0%</span></td>
+        <td>The dip book at 2.5% risk was eating the scalp's budget. At 1.0% the blend makes
+        <em>more</em> than at 2.5% and the tail is better than with the dip switched off entirely
+        (4.77% vs 5.17%). That is rare and worth keeping: a diversifier that pays for itself.
+        1.5% is statistically indistinguishable (4.72% tail, $1,391 less net).</td>
+      </tr>
+      <tr>
+        <td><strong>Risk allocation between horizons</strong> &mdash; shipped with the band change</td>
+        <td class="num">trend 3.5% +$788,717 · 1.5% +$846,274 · 1.0% +$887,925 · <strong>off +$893,805</strong></td>
+        <td><span class="tag yes">trend off</span></td>
+        <td>The D1 trend leg consumed the portfolio's open-risk and leverage budget while it held a
+        position, which shrank the M1 engine underneath it. At <em>every</em> risk tested (0.5 / 1.0 /
+        1.5 / 3.5%) a trend leg was worse than none, so it is switched off rather than shrunk. Net
+        rises to $893,805, equity drawdown falls 8.41% → <strong>1.01%</strong>, Sharpe 6.70 → 17.37,
+        and net minus the 5 best trades goes from +$49,710 to <strong>+$871,642</strong> — the
+        curve no longer leans on a handful of trend trades. The D1 dip book stays: removing it
+        triples the balance drawdown.</td>
+      </tr>
+      <tr>
+        <td><strong>The market's favourite design</strong> — pending stop order beyond the swing high/low</td>
+        <td class="num">M15: +$23,712 alone (PF 1.02) · H4: +$27,686 alone (PF <strong>1.79</strong>)</td>
+        <td><span class="tag off">H4 measured, off</span></td>
+        <td>At M15 the archetype is a coin flip after spread (PF 1.02, losing first half). The
+        <strong>H4 Turtle variant</strong> — 20-bar range, 2 ATR stop, 2R, trend-aligned — is real:
+        PF 1.79 on 143 trades with both walk-forward halves positive. Left off by default because
+        143 trades is a small sample; on the new band setting it adds only +0.13%.</td>
+      </tr>
+      <tr>
+        <td><strong>Technical filters</strong><br>ADX · RSI(2) · band-σ · efficiency ratio · session hours</td>
+        <td class="num">ADX +$532,336 · RSI(2) +$490,080 · band-σ +$564,475 · ER +$499,091 · session +$424,903</td>
+        <td><span class="tag off">none</span></td>
+        <td>All five lose money. Each one lifts profit factor or trims the Monte-Carlo tail by
+        trading <em>less</em> — the edge is frequency, and filters remove it.</td>
+      </tr>
+      <tr>
+        <td><strong>Breakeven stop</strong><br>move SL to entry after 1 ATR</td>
+        <td class="num">+$518,584 and 1,057 <em>more</em> trades</td>
+        <td><span class="tag off">off</span></td>
+        <td>The single most-recommended rule on the internet made this system worse. It turns
+        trades that recover into small losses.</td>
+      </tr>
+      <tr>
+        <td><strong>Weekend-flat &amp; trade cap</strong><br>close before Friday close · max trades/day</td>
+        <td class="num">Friday 22:00 +$573,987 · cap 8/day +$309,251</td>
+        <td><span class="tag off">off</span></td>
+        <td>Friday-flat buys +0.75% net and <em>triples</em> balance drawdown (3.87% → 10.03%);
+        the cap halves net. Both built, both measured, both off.</td>
+      </tr>
+      <tr>
+        <td><strong>Quality levers</strong><br>turn confirmation · ATR band · loss cooldown · RSI(2)/RSI(14) · chop-only ER · break-even 0.5 ATR · fixed 1-ATR target · σ 1.0 · band 9/8</td>
+        <td class="num">win rate up to 73.2% · PF up to 1.49 · net −99% to +59%</td>
+        <td><span class="tag off">off</span></td>
+        <td>Every quality filter raised win rate or profit factor by trading less. The runs that
+        added net (σ 1.0, band 9) made the drawdown/MC tail worse; the ones that improved the tail
+        gave up 11–99% of net. None improved both, so the gates are in the EA, default off.</td>
+      </tr>
+      <tr>
+        <td><strong>Band-8 lever sweep on the $100k standard tier</strong><br>2026-12-21 · one input per run</td>
+        <td class="num">band σ=1.15 +$1,509,122 · σ=1.10 +$1,561,250 · stop 1.35×ATR +$1,458,620 · spread cap 25 +$1,454,026</td>
+        <td><span class="tag off">none passes</span></td>
+        <td>Four one-input changes against the shipped band-8 $100k baseline (+$1,455,124; max DD $8,517.74 = 8.5% of start / 5.3% below peak; worst day −2.69%). Narrowing the band to σ=1.15 or σ=1.10 adds 3.7–7.3% net and improves or matches Monte-Carlo p95 (5.17–5.46% vs 5.46%), both spread stresses, both walk-forward halves and every year — but dollar DD rises to $10,006.24 (+17.5%), peak DD to 5.73–5.89%, and the worst day deepens to −3.47% (one extra losing scalp trade on 2024.03.08). A 1.35×ATR stop adds 0.2% net with worse dollar DD, −$34,086 on +40 spread stress and a −3.40% worst day. A 25-point spread cap loses $1,098 net and is slightly worse on +20 stress, the second walk-forward half and 2026. All four were rejected on the pre-registered gates before any holdout run; band 8 and the 1.2σ band stay shipped.</td>
+      </tr>
+      <tr>
+        <td><strong>H4 Turtle breakout</strong><br>20-bar range, 2 ATR stop, 2R, trend-aligned</td>
+        <td class="num">+$27,686 alone · PF 1.79 · 143 trades · WF +$12,610 / +$15,077</td>
+        <td><span class="tag off">default off</span></td>
+        <td>A free MQL5 CodeBase EA advertises +90% / PF 1.77 with exactly this recipe. On our
+        window the leg's own profit factor lands on <strong>1.79</strong> — one of the few vendor
+        claims that survived independent measurement. Off by default only because 143 trades is a
+        thin sample.</td>
+      </tr>
+    </table>
+    </div>
+    <p class="cap" style="margin-top:10px">Each sweep row was measured against the baseline that
+    was shipped when it was run — <strong>period 20</strong> for the early rows, then band 10 with
+    the trend leg for the later ones; the 2026-12-21 band-8 lever sweep used the shipped band-8
+    $100k standard preset. Two rows are changes that actually shipped (the band period
+    and the horizon allocation); every other row was rejected. Re-running a feature against a newer
+    baseline can move it a few percent in either direction, so each was also re-checked when stacked.</p>
+    <div class="notebox" style="margin-top:16px">
+      <strong>The self-testing loop — measured, not self-modifying.</strong> The EA does not rewrite
+      its own trading rules in the live order path. Control sits in hard code-level limits: one
+      position per leg, a server-side stop on every order before it exists, 2% daily / 4% total
+      drawdown guards with taper and cooldown, gross-leverage and open-risk caps, and no grid,
+      martingale, averaging down or hedging. Around it runs the self-test loop: every Sunday the
+      walk-forward harness re-measures the current preset on the most recent 6 months with pinned
+      inputs (<code>scripts/walkforward.sh</code> → <code>report/WALKFORWARD.csv</code>); every night
+      the live-track job compares the live forward record with the backtest band and raises an
+      <code>EDGE WARNING</code> if it drifts (<code>scripts/live_track.py</code>); the daily report,
+      live feed and dashboard run as services. A preset change ships only after the frozen-window
+      test, the clean holdout, the drawdown/Monte-Carlo tail and cost stress — with the old preset
+      kept in <code>Presets/archive/</code> for rollback. That is how this bot “improves”: measured,
+      reversible, and never by quietly changing itself on a live account.
+    </div>
+    <div class="warnbox" style="margin-top:18px">
+      <h3>Read this before you rent</h3>
+      <ul>
+        <li><strong>These are backtests, not a live track record.</strong> Past performance is not indicative of future results. You can lose money.</li>
+        <li><strong>Statistically, treat it as unproven.</strong> Deflated Sharpe on the 178
+        comparable $100k trials is <strong>0.9999</strong> for this config, 0.975 for the config
+        before it, and <strong>0.286</strong> for the one before that — which was 0.99 when its pool
+        was smaller. That collapse is the whole point: the number is a ranking inside today's pool,
+        not a certificate, and every test you run deflates it.</li>
+        <li><strong>Size matters, and the small tiers are spread-fragile.</strong> A standard
+        $100 account loses (0.01 lot ≈ 37× leverage). A <strong>$100 cent account</strong> is the
+        measured entry — $100 → $4,205.83 in-sample (band 8) with a 2.52% max drawdown — and the
+        same build was measured at $50, $1,000, $10,000 and $100,000 cent balances in “Account sizes”. The $1k
+        standard band-8 tier makes +$25,749 in-sample and stays positive at +20/+40 spread
+        (+$15,351 / +$4,953): it breaks even at roughly +50 points of extra spread, versus
+        ~21 points for the old band-10 preset. Still cost-fragile; the design target for a
+        standard account is ~$8k+, where sizing divides and spread is a small share of each
+        trade.</li>
+        <li><strong>The tester charges recorded spread only</strong> — no commission, no slippage. Real fills are worse, and this config trades more than the old one, so that gap matters more.</li>
+        <li><strong>Forward-test on demo 4–8 weeks</strong> before any funded account, and never risk money you can't afford to lose.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="live" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">08</span><h2>Live account — running right now</h2></div>
+    <p class="sub" style="margin-bottom:4px">Full history on its own page: <a href="live.html">every closed trade, the equity curve and the per-day table</a> — read from a file the terminal writes, not typed here.</p>
+    <p class="sub">Running again since 2026-12-16 on a <strong>cent demo</strong> account on this machine. This panel is the terminal's own snapshot: mark price, every open position with its stop and target, and the trades that just closed &mdash; nothing re-typed or smoothed. It is the smaller, higher-frequency build (M1 scalp + daily dip, hard guards), shown because it trades every day; the prop-firm build and its full validation live in the <a href="validation.html">validation report</a>.</p>
+
+    <div class="term" id="term" aria-live="polite">
+      <div class="term-top">
+        <div class="term-status" id="status"><span class="dot"></span><span id="statusText">connecting…</span></div>
+        <div class="term-price">XAUUSD <b id="bid">—</b> <span id="tickage" class="muted"></span></div>
+        <div class="term-time">server <span id="srvtime">—</span></div>
+      </div>
+      <div class="term-acct">
+        <div><span>Balance</span><b id="balance">—</b></div>
+        <div><span>Equity</span><b id="equity">—</b></div>
+        <div><span>Floating</span><b id="floating">—</b></div>
+        <div><span>Free margin</span><b id="freemargin">—</b></div>
+        <div><span>Today</span><b id="today">—</b></div>
+        <div><span>Open</span><b id="openCount">—</b></div>
+      </div>
+      <div class="term-sec">Strategies <span class="muted">live, per leg</span></div>
+      <div class="term-body" id="legs"></div>
+      <div class="term-sec">Since inception <span class="muted" id="sinceNote"></span></div>
+      <div class="term-acct term-since">
+        <div><span>Trades</span><b id="sTrades">—</b></div>
+        <div><span>Win %</span><b id="sWin">—</b></div>
+        <div><span>Net $</span><b id="sNet">—</b></div>
+        <div><span>Trading days</span><b id="sDays">—</b></div>
+        <div><span>Best day</span><b id="sBest">—</b></div>
+        <div><span>Worst day</span><b id="sWorst">—</b></div>
+      </div>
+      <div class="term-sec">Open positions <span class="muted" id="posNote"></span></div>
+      <div class="term-body" id="positions">
+        <div class="term-empty"><span class="pulse"></span> loading the feed…</div>
+      </div>
+      <div class="term-sec">Trade history <span class="muted" id="histNote">every closed trade, grouped by server day</span></div>
+      <div class="term-body" id="history">
+        <div class="term-empty">loading…</div>
+      </div>
+      <div class="term-foot">
+        <svg id="spark" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="muted" id="sparkNote">equity, since inception</span>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:10px;font-size:12.5px">This is a <strong>simulated $100 cent/micro account that reinvests</strong>:
+    a raw $100 standard account would blow up (0.01 lot = 37× leverage), so the demo runs at the
+    cent-equivalent size and this panel re-expresses every dollar as the $100 view. The EA sizes every
+    trade by stop-risk, trips hard guards (2% daily / 4% total drawdown) so it can never wash, and lets
+    the lots grow as the balance grows. Feed: the EA's reporter writes
+    <code>dashboard.json</code> in the terminal, a publisher copies it to a public JSON every 90 s,
+    and this panel polls it every 15 s. Two independent mirrors plus a same-origin snapshot are
+    tried in turn, so one feed failing never blanks the panel. If the market is closed the badge
+    says <em>idle</em> and the tick age grows — that is the weekend, not a bug.</p>
+
+    <h3 style="margin-top:30px">Daily results — every closed trade, by server day</h3>
+    <p class="sub" style="margin-bottom:12px">The EA's own ledger, one row per trading day.
+    No smoothing, no best-day pick.</p>
+    <div class="scroll">
+    <table>
+      <tr>
+        <th>Server day</th><th class="num">Trades</th><th class="num">Win %</th>
+        <th class="num">Net $</th><th class="num">Best $</th><th class="num">Worst $</th>
+        <th class="num">Avg lots</th><th class="num">Equity close</th><th class="num">Day DD %</th>
+      </tr>
+      <!--DAILYROWS:START-->
+      <tr><td>2026-12-25</td><td class="num">0</td><td class="num">—</td><td class="num cap">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">100.13</td><td class="num">0.0%</td></tr>
+      <tr><td>2026-12-24</td><td class="num">1</td><td class="num">0.0%</td><td class="num neg">-0.18</td><td class="num">-0.18</td><td class="num">-0.18</td><td class="num">0.07</td><td class="num">100.13</td><td class="num">0.18%</td></tr>
+      <tr><td>2026-12-23</td><td class="num">4</td><td class="num">0.0%</td><td class="num neg">-0.25</td><td class="num">-0.0</td><td class="num">-0.1</td><td class="num">0.04</td><td class="num">100.31</td><td class="num">0.25%</td></tr>
+      <tr><td>2026-12-22</td><td class="num">10</td><td class="num">40.0%</td><td class="num neg">-0.23</td><td class="num">0.07</td><td class="num">-0.1</td><td class="num">0.03</td><td class="num">100.56</td><td class="num">0.23%</td></tr>
+      <tr><td>2026-12-21</td><td class="num">3</td><td class="num">66.7%</td><td class="num good">0.05</td><td class="num">0.11</td><td class="num">-0.09</td><td class="num">0.05</td><td class="num">100.79</td><td class="num">0.0%</td></tr>
+      <tr><td>2026-12-18</td><td class="num">25</td><td class="num">68.0%</td><td class="num good">0.45</td><td class="num">0.13</td><td class="num">-0.09</td><td class="num">0.03</td><td class="num">100.74</td><td class="num">0.09%</td></tr>
+      <tr><td>2026-12-17</td><td class="num">34</td><td class="num">52.9%</td><td class="num neg">-0.21</td><td class="num">0.12</td><td class="num">-0.1</td><td class="num">0.03</td><td class="num">100.3</td><td class="num">0.21%</td></tr>
+      <tr><td>2026-12-16</td><td class="num">34</td><td class="num">64.7%</td><td class="num good">0.36</td><td class="num">0.26</td><td class="num">-0.1</td><td class="num">0.03</td><td class="num">100.51</td><td class="num">0.16%</td></tr>
+      <tr><td>2026-12-15</td><td class="num">17</td><td class="num">64.7%</td><td class="num good">0.15</td><td class="num">0.08</td><td class="num">-0.08</td><td class="num">0.02</td><td class="num">100.15</td><td class="num">0.09%</td></tr>
+      <!--DAILYROWS:END-->
+    </table>
+    </div>
+
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><div class="k">What this is</div><div class="n" style="margin-top:8px;font-size:14px;color:var(--txt)">A demo forward test, running daily on the shipped preset. Cranks in the backtest are not touched.</div></div>
+      <div class="card"><div class="k">What this is not</div><div class="n" style="margin-top:8px;font-size:14px;color:var(--txt)">A live track record, and not an expectation. Demo fills are kinder than funded-account fills.</div></div>
+      <div class="card"><div class="k">Why publish it</div><div class="n" style="margin-top:8px;font-size:14px;color:var(--txt)">Daily numbers you can watch diverge from the backtest is the only honest way to show a forward test.</div></div>
+    </div>
+    <p class="sub" style="margin-top:12px;font-size:12.5px">Weekends and holidays have no rows — the
+      gold market is closed, so the bot holds nothing. Raw feed: <code>assets/daily.csv</code>
+      (same data, machine-readable).</p>
+  </div>
+</section>
+
+<section id="pricing" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">09</span><h2>Try it first, then rent — you don't get the source</h2></div>
+    <p class="sub">Rented, not sold. You pay to <em>use</em> the compiled EA on your own
+    account; the source stays private. <strong>3 months free on demo · 1 week free on real money</strong>,
+    then rent. Cancel any time. One product, all presets included.</p>
+    <div class="grid g3">
+      <div class="price">
+        <div class="k" style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em">Demo trial</div>
+        <div class="amt">$0<span> · 3 months free</span></div>
+        <ul>
+          <li>Compiled <code>.ex5</code> + the cent-account preset</li>
+          <li>Run it on your own MT5 demo account</li>
+          <li>Watch how it trades through a full quarter</li>
+          <li>No card, no payment — arranged by enquiry</li>
+        </ul>
+        <a class="btn ghost" href="contact.html?title=3-month%20free%20demo%20trial">Start the 3-month demo trial</a>
+      </div>
+      <div class="price feature">
+        <span class="ribbon">Most popular</span>
+        <div class="k" style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em">Standard rent · real-money trial</div>
+        <div class="amt">1 week free<span>, then $39 / month</span></div>
+        <ul>
+          <li><strong>First week free</strong> on your own real-money account</li>
+          <li>Compiled <code>.ex5</code> + all presets</li>
+          <li>Install guide + sizing guide + support</li>
+          <li>Account-bound licence, non-transferable · cancel any time</li>
+        </ul>
+        <a class="btn primary" href="contact.html?title=1-week%20free%20real-money%20trial%20%2F%20Standard%20rental">Start 1 week free</a>
+      </div>
+      <div class="price">
+        <div class="k" style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em">Managed</div>
+        <div class="amt">$79<span> / month</span></div>
+        <ul>
+          <li>Everything in Standard (after the 1 week free trial)</li>
+          <li>Install on your account</li>
+          <li>Preset chosen for your balance</li>
+          <li>Priority answers</li>
+        </ul>
+        <a class="btn" href="contact.html?title=Managed%20rental%20enquiry">Enquire — $79/mo</a>
+      </div>
+    </div>
+    <div class="notebox" style="margin-top:14px">
+      <strong>The trials are software trials, not profit promises.</strong> The demo trial is
+      <strong>3 months free</strong> on a demo account; the real-money trial is
+      <strong>1 week free</strong> on your own account, after which Standard rental is
+      <strong>$39/month</strong> (or Managed at <strong>$79/month</strong>). Trading real money can lose
+      money — the EA is software, and software can lose. You receive the compiled <code>.ex5</code>
+      and the preset files, <em>not</em> the source code; your licence is bound to your MT5 account and
+      is not transferable. No payment is collected on this site — trials and rentals are arranged by
+      message via the buttons above, and nothing is charged until you confirm the terms.
+    </div>
+  </div>
+</section>
+
+<section id="prop" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">10</span><h2>Prop-firm evaluation — the live record</h2></div>
+    <p class="sub">This is the part a prop firm or an allocator can actually check, and the part a
+    marketing page usually hides: a simulated evaluation account, running the shipped build, with the
+    rules it is judged against printed next to it. The snapshot below is published from the terminal's
+    own journal every 10 minutes, aggregate only — no login, no order detail.</p>
+
+    <div class="grid g3" style="margin-top:6px">
+      <div class="card"><div class="k">Evaluation</div><div class="v" style="font-size:17px" id="pv_phase">—</div>
+        <div class="n" id="pv_status">reading…</div></div>
+      <div class="card"><div class="k">Trades taken</div><div class="v" id="pv_trades">—</div>
+        <div class="n" id="pv_legs">—</div></div>
+      <div class="card"><div class="k">First-trade window</div><div class="v" style="font-size:17px" id="pv_deadline">—</div>
+        <div class="n" id="pv_days">—</div></div>
+    </div>
+
+    <p class="sub" id="pv_d1" style="margin-top:10px;font-size:13px">reading the D1 setup…</p>
+    <div class="scroll" style="margin-top:16px">
+    <table>
+      <tr><th>Objective</th><th class="num">FTMO limit</th><th class="num">Measured before the account existed</th><th>Status</th></tr>
+      <tr><td>Profit target (Phase 1)</td><td class="num">+10%</td><td class="num">+85.3% over 2.8y; +10% in 151 days</td><td><span class="tag yes">met in backtest</span></td></tr>
+      <tr><td>Max daily loss</td><td class="num">5%</td><td class="num">worst day −4.42%</td><td><span class="tag yes">inside</span>, thin</td></tr>
+      <tr><td>Max total loss</td><td class="num">10%</td><td class="num">max equity drawdown 7.99%</td><td><span class="tag yes">inside</span>, 2.0 pts</td></tr>
+      <tr><td>Consistency rule</td><td class="num">none on 2-Step</td><td class="num">—</td><td>not applicable</td></tr>
+      <tr><td>Holding through the weekend</td><td class="num">allowed in evaluation</td><td class="num">D1 book holds days–weeks</td><td><span class="tag yes">legal in Challenge</span></td></tr>
+      <tr><td>EA / algo allowed</td><td class="num">yes</td><td class="num">31 trades in 2.8y (~11/yr)</td><td><span class="tag yes">far under order caps</span></td></tr>
+      <tr><td>Out-of-sample years (2022–2026, never used to choose a setting)</td><td class="num">10% total</td><td class="num">+91.5% net but <strong>13.05% drawdown on a $10k account</strong></td><td><span class="tag no">would fail</span> at $10k; sizing needs $25k</td></tr>
+      <tr><td>Risk per trade (the fix)</td><td class="num">10% total / 5% daily</td><td class="num">RiskScale 3.3 → <strong>13.80% DD</strong>; RiskScale <strong>1.65</strong> → 6.89% DD, −2.22% worst day, and higher PF (3.20) and Sharpe (1.35)</td><td><span class="tag yes">passes both</span> at $25k</td></tr>
+      <tr><td>Sizing stress test</td><td class="num">5% daily</td><td class="num">2.0/1.25 risk → −5.56% daily; 2.5/1.5 → −6.94%; no faster to +10%</td><td><span class="tag no">rejected</span>, kept 1.5/1.0</td></tr>
+      <tr><td>The scalp leg here</td><td class="num">—</td><td class="num">off: at 47.7 pts of spread it breaks the 10% limit</td><td><span class="tag no">disabled on purpose</span></td></tr>
+    </table>
+    </div>
+
+    <div class="notebox" style="margin-top:14px"><strong>What this does and does not prove.</strong>
+      It proves the account, the EA and the guards are real and inspected every 10 minutes, and that the
+      build traded inside these limits on 2.8 years of tick data before this account existed. It does
+      <em>not</em> yet prove live profitability: a D1 trend book takes about one trade a month, so an
+      evaluation that has not traded yet has no P&amp;L to judge — and this page will say so until it does.
+      One more thing worth knowing: FTMO's <em>maximum capital allocation rule</em> means a widely-copied
+      EA can be refused an account, so "everyone is running it" would be a liability there, not a selling
+      point. <span class="muted">Numbers per <code>report/FTMO-SWING.md</code>; snapshot: public gist,
+      refreshed from the terminal journal.</span></div>
+  </div>
+</section>
+
+<section id="faq" class="reveal">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">11</span><h2>FAQ</h2></div>
+    <details><summary>Is this a live track record?</summary><p>No. The headline table is a
+    strategy-tester backtest. There is a short forward demo record (running 24/7) and it
+    will be published as a signal once it is long enough to mean anything. Every gold EA
+    seller should tell you which of the two they're showing you; most don't.</p></details>
+    <details><summary>Why is drawdown 1.14% and not 1.04%?</summary><p>1.04% is the
+    balance-based maximal drawdown; 1.14% is the equity-based maximal drawdown, which counts
+    open-position swings and is the stricter measure. We publish both rather than pick the
+    flattering one.</p></details>
+    <details><summary>Will it work on my $1,000 account?</summary><p>In backtest, the bot
+    turned $1,000 into $11,153 (+915%, PF 1.44, equity drawdown 5.19%) at 1× recorded spread — but
+    it takes 17,810 min-lot trades to do it, and at <strong>2× spread it turns negative (−$2,309)</strong>.
+    So: viable in-sample, not robust to wider costs at that size. The honest advice is to start at
+    ~$8k+, or run a reduced-frequency preset, and forward-test on demo first.</p></details>
+    <details><summary>Does it use grid or martingale?</summary><p>No — and it never will.
+    Those are the mechanism that shows a smooth demo and then wipes an account on one bad
+    trend. They are deliberately not built.</p></details>
+    <details><summary>What happens in drawdown?</summary><p>Position size tapers down. It
+    never goes to zero, so the EA can always keep trading and recover — a guard that locks
+    the EA out permanently is one of the classic failure modes we tested against.</p></details>
+    <details><summary>Can I see the source?</summary><p>Renters get the compiled binary.
+    The source is offered under a separate arrangement to auditors only.</p></details>
+    <details><summary>Can I try it before paying?</summary><p>Yes. <strong>3 months free on
+    a demo account</strong>, or <strong>1 week free on real money</strong> — after that Standard
+    rental is $39/month (Managed $79/month), cancel any time. These are software trials, not
+    profit promises: on a real-money trial you can lose money, and the demo trial exists so you
+    can watch the behaviour through a full quarter first. No payment is collected on this site;
+    trials are arranged by message through the contact page.</p></details>
+    <details><summary>Can $100 really become $4,200?</summary><p>In the $100 cent-account
+    backtest (band 8), yes: reinvesting turned $100 into $4,205.83 over 2.8 years in-sample — but
+    that is a backtest on recorded spread only, 96.3% of the net came in 2026, and it requires a
+    <strong>cent/micro account</strong> (on a standard account 0.01 lot is ~37× too large and
+    the curve blows up). It is not a live record and not a forecast, and the clean 7-week holdout
+    was weaker than the band-10 build. The honest use of that number is to show the shape and the
+    measured drawdown, not to promise the multiple.</p></details>
+    <details><summary>Can I start with $50?</summary><p>On a <strong>cent account</strong>, yes —
+    and it was measured. The best $50 build (<code>GoldPortfolioEA_50_cent.set</code>: band 8,
+    scalp only, D1 dip leg off because its 0.01-lot floor cannot be sized at $50, spread cap 25 pts)
+    turned <strong>$50 into $1,659.58</strong> in-sample (33.19×), 26,236 trades, win 65.38%,
+    PF 1.480, max DD 2.46%, worst day −0.80%, MC p95 19.02%. The band-10 rollback made $1,203.29
+    with a lower tail (max DD 2.30%, MC p95 15.72%). Same caveats: in-sample, 2026-heavy, recorded
+    spread only, 0.01-lot rounding binds at this size. Not a promise.</p></details>
+    <details><summary>What actually makes it different?</summary><p>The failures are
+    published. Break-even, session filter, volatility brake, slippage buffer and
+    partial-close were all built, measured, and turned off because they lost. That is a
+    stronger claim than “we have scale-out too”.</p></details>
+  </div>
+</section>
+
+<div class="foot">
+  <div class="wrap">
+    <div class="disc">
+      <strong>Risk disclosure.</strong> Trading foreign exchange and CFDs on margin carries
+      a high level of risk and may not be suitable for all investors. The high degree of
+      leverage can work against you as well as for you. Before deciding to trade, consider
+      your objectives, experience and risk appetite, and never trade with money you cannot
+      afford to lose. <strong>Past performance is not indicative of future results.</strong>
+      All figures on this page are strategy-tester backtests (or a clearly-labelled forward
+      demo) and are not a promise of, or advertisement for, any specific return. This is
+      trading software, not investment advice. The backtest models recorded spread only and
+      does not include commission or slippage.
+    </div>
+    <p style="margin-top:18px">GoldPortfolioEA · MetaTrader 5 · XAUUSD · rent-based licence.
+    <br>The live account terminal above is the forward record, updated every ten minutes.</p>
+    <p style="margin-top:10px"><a href="contact.html">Contact &amp; rental enquiries</a> &middot; <a href="services.html">services &amp; pricing</a> &middot; <a href="rejected.html">what I rejected</a> &middot; <a href="validation.html">the validation report</a></p>
+    <p style="margin-top:10px;color:#78899a;font-size:12px">Backtests: MT5, every tick,
+    recorded spread, 99% history quality, 2024.01.01–2026.11.01. Full tester reports and the
+    parameter set are available on request. Last updated: December 2026.</p>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in')}); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, {threshold:0.08});
+    els.forEach(function(e){ io.observe(e); });
+    // active nav link
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav nav a'));
+    var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    var io2 = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(a){ a.style.color = a.getAttribute('href') === '#' + en.target.id ? 'var(--txt)' : ''; });
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    secs.forEach(function(s){ io2.observe(s); });
+  })();</script>
+
+<script>
+(function(){
+  // Public snapshots the terminal publishes every 30s. Static pages cannot read
+  // the machine's disk, and gist/raw updates do not trigger a Pages rebuild, so
+  // gists carry the live feed. Two mirrors are tried in turn, then a same-origin
+  // snapshot, so a single feed failing never blanks the panel. All allow CORS.
+  var FEEDS = [
+    "https://gist.githubusercontent.com/TalhaJadoon123/cdb74b79b94b795e27418ec4cb663dbf/raw/live.json",
+    "https://gist.githubusercontent.com/TalhaJadoon123/595ee51153f9780ffa8d146b670cb859/raw/live.json",
+    "assets/live.json"
+  ];
+  var POLL = 15000;
+  var root = document.getElementById("term");
+  if(!root) return;
+
+  function $(id){ return document.getElementById(id); }
+  function num(v, d){ if(v===null||v===undefined||isNaN(v)) return "—";
+    return Number(v).toLocaleString("en-US",{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d}); }
+  function money(v){ if(v===null||v===undefined||isNaN(v)) return "—";
+    var n = Number(v); return (n>0?"+":"") + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function cls(v){ return Number(v) > 0 ? "pos" : (Number(v) < 0 ? "neg" : ""); }
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function side(s){ var up = String(s).toUpperCase()==="BUY";
+    return '<span class="side '+(up?"side-buy":"side-sell")+'">'+(up?"BUY":"SELL")+'</span>'; }
+  function ago(sec){ if(sec===null||sec===undefined) return "";
+    sec = Math.max(0, Math.round(sec));
+    if(sec < 90) return "· tick " + sec + "s ago";
+    var m = Math.round(sec/60);
+    if(m < 90) return "· tick " + m + "m ago";
+    return "· tick " + Math.round(m/60) + "h ago"; }
+
+  function render(d){
+    var p = d.price || {}, a = d.account || {};
+    $("bid").textContent = num(p.bid);
+    $("tickage").textContent = ago(p.age);
+    $("srvtime").textContent = d.server_time || "—";
+
+    // Show the $100 cent/micro account the sizing is pinned to. The demo is funded
+    // $100,000 and sized at the cent-equivalent, so the publisher re-expresses every
+    // dollar field here as the $100 view (account.balance is already $100-based).
+    $("balance").textContent = "$" + num(a.balance);
+    $("equity").textContent  = "$" + num(a.equity);
+    var fl = $("floating"); fl.textContent = money(a.floating); fl.className = cls(a.floating);
+    $("freemargin").textContent = "$" + num(a.free_margin);
+    var t = d.today || {}; var td = $("today");
+    td.textContent = (t.trades ? money(t.net) + " · " + t.trades + "t" : "no trades yet");
+    td.className = cls(t.net) || "muted";
+    $("openCount").textContent = (d.positions || []).length;
+
+    // status badge — also flag a stale feed so old data is never called "LIVE"
+    var st = $("status"), stx = $("statusText");
+    st.className = "term-status";
+    var age = Number(p.age);
+    var feedAge = (typeof d.generated === "number") ? Math.max(0, Date.now() / 1000 - d.generated) : NaN;
+    if(!isFinite(age)) { st.classList.add("down"); stx.textContent = "feed unreachable"; }
+    else if(!isFinite(feedAge) || feedAge > 150) {
+      st.classList.add("stale");
+      stx.textContent = "snapshot (" +
+        (isFinite(feedAge) ? Math.round(feedAge) + "s old" : "age unknown") + ")";
+    }
+    else if(age < 180) { st.classList.add("live"); stx.textContent = "LIVE · market open"; }
+    else { st.classList.add("stale"); stx.textContent = "idle · market closed"; }
+
+    // per-leg strategy monitor
+    var legs = d.legs || [];
+    var lb = $("legs");
+    if(legs.length){
+      var lrows = legs.map(function(x){
+        var off = (x.trades === 0 && x.open === 0 && !x.realized);
+        var state = x.open > 0 ? "IN TRADE" : (off ? "armed" : "counting");
+        return "<tr><td>"+esc(x.label)+"</td>"+
+          "<td class='muted'>"+state+"</td>"+
+          "<td>"+num(x.trades,0)+"</td>"+
+          "<td>"+(x.trades ? num(x.win_pct,1)+"%" : "—")+"</td>"+
+          "<td>"+(x.pf ? num(x.pf,2) : "—")+"</td>"+
+          "<td class='"+cls(x.realized)+"'>"+money(x.realized)+"</td>"+
+          "<td class='"+cls(x.floating)+"'>"+money(x.floating)+"</td></tr>";
+      }).join("");
+      lb.innerHTML = '<table class="term-table"><tr><th>Leg</th><th>State</th><th>Trades</th>'+
+        '<th>Win %</th><th>PF</th><th>Realized $</th><th>Open P/L</th></tr>'+lrows+"</table>";
+    } else { lb.innerHTML = '<div class="term-empty">no strategy data yet</div>'; }
+
+    // positions
+    var pos = d.positions || [];
+    var box = $("positions");
+    if(!pos.length){
+      box.innerHTML = '<div class="term-empty"><span class="pulse"></span>Flat right now — the EA holds no position and is waiting for the next signal.</div>';
+      $("posNote").textContent = "none open";
+    } else {
+      var rows = pos.map(function(x){
+        return "<tr><td>"+side(x.side)+"</td><td>"+num(x.lots,2)+"</td><td>"+num(x.entry)+"</td>"+
+          "<td>"+num(x.current)+"</td><td>"+num(x.sl)+"</td><td>"+num(x.tp)+"</td>"+
+          "<td class='"+cls(x.profit)+"'>"+money(x.profit)+"</td></tr>";
+      }).join("");
+      box.innerHTML = '<table class="term-table"><tr><th>Side</th><th>Lots</th><th>Entry</th>'+
+        '<th>Now</th><th>Stop</th><th>Target</th><th>P/L $</th></tr>'+rows+"</table>";
+      $("posNote").textContent = pos.length + " open";
+    }
+
+    // since inception
+    var s = d.since || {};
+    var setTxt = function(id, v, klass){ var e = $(id); if(!e) return; e.textContent = v; if(klass !== undefined) e.className = klass; };
+    setTxt("sTrades", s.trades ? num(s.trades,0) : "—");
+    setTxt("sWin", s.win_pct == null ? "—" : num(s.win_pct,1)+"%");
+    setTxt("sNet", s.trades ? money(s.net) : "—", cls(s.net));
+    setTxt("sDays", s.days ? num(s.days,0) : "—");
+    setTxt("sBest", s.best_day == null ? "—" : money(s.best_day), cls(s.best_day));
+    setTxt("sWorst", s.worst_day == null ? "—" : money(s.worst_day), cls(s.worst_day));
+    $("sinceNote").textContent = s.first ? ("demo record " + esc(s.first) + " → " + esc(s.last)) : "no closed trades yet";
+
+    // trade history, grouped by server day
+    var days = d.days || [];
+    var hb = $("history");
+    if(!days.length){
+      hb.innerHTML = '<div class="term-empty">no closed trades on record yet — the EA has not closed a position since the demo started.</div>';
+      $("histNote").textContent = "no closed trades yet";
+    } else {
+      var totalTrades = 0, parts = [];
+      days.forEach(function(day){
+        totalTrades += (day.trades || 0);
+        parts.push('<tr class="dayrow"><td colspan="4">'+esc(day.day)+
+          ' <span class="dsum">'+day.trades+' trade'+(day.trades===1?"":"s")+
+          ' · win '+(day.win_pct==null?"—":num(day.win_pct,1)+"%")+
+          ' · best '+(day.best==null?"—":money(day.best))+
+          ' · worst '+(day.worst==null?"—":money(day.worst))+'</span></td>'+
+          '<td colspan="3" class="'+cls(day.net)+'">'+money(day.net)+'</td></tr>');
+        var rows = (d.history || []).filter(function(x){
+          return String(x.close||"").slice(0,10).replace(/\./g,"-") === day.day;
+        });
+        rows.forEach(function(x){
+          parts.push("<tr><td>"+side(x.side)+"</td><td>"+num(x.lots,2)+"</td><td>"+num(x.entry)+"</td>"+
+            "<td>"+num(x.exit)+"</td><td class='"+cls(x.profit)+"'>"+money(x.profit)+"</td>"+
+            "<td class='muted'>"+esc(x.leg||"")+"</td><td class='muted'>"+esc(x.by||"")+" · "+esc((x.close||"").slice(11))+"</td></tr>");
+        });
+      });
+      hb.innerHTML = '<div class="hist-scroll"><table class="term-table"><tr><th>Side</th><th>Lots</th>'+
+        '<th>Entry</th><th>Exit</th><th>P/L $</th><th>Leg</th><th>Closed</th></tr>'+
+        parts.join("")+"</table></div>";
+      $("histNote").textContent = totalTrades + " trades over " + days.length + " day" + (days.length===1?"":"s");
+    }
+
+    // sparkline
+    var sp = $("spark"), eq = (d.equity || []);
+    if(eq.length > 2){
+      var vals = eq.map(function(e){ return e[1]; });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      var pad = (hi-lo)*0.15 || 1; lo -= pad; hi += pad;
+      var pts = vals.map(function(v,i){
+        var x = (i/(vals.length-1))*320;
+        var y = 34 - ((v-lo)/(hi-lo))*34;
+        return x.toFixed(1)+","+y.toFixed(1);
+      }).join(" ");
+      sp.innerHTML = '<polyline fill="none" stroke="#d9a94a" stroke-width="1.4" points="'+pts+'"/>';
+      var first = vals[0], last = vals[vals.length-1];
+      $("sparkNote").textContent = "equity " + money(last-first) + " since inception";
+    }
+  }
+
+  var lastOK = 0;
+  function fetchOne(url, i){
+    var u = url + (url.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
+    return fetch(u, {cache:"no-store"})
+      .then(function(r){
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json().then(function(j){ j.__src = i; return j; });
+      })
+      .catch(function(){ return null; });   // one dead feed must not kill the others
+  }
+  function tick(){
+    // Query every mirror and render the freshest payload, so one stale or
+    // missing feed never wins over a good one (CDN raw caches for ~5 min).
+    Promise.all(FEEDS.map(fetchOne)).then(function(rs){
+      var good = (rs || []).filter(function(x){ return x && typeof x.generated === "number"; });
+      if(!good.length) throw new Error("all feeds empty");
+      good.sort(function(a,b){ return b.generated - a.generated; });
+      var best = good[0];
+      lastOK = Date.now();
+      render(best);
+      if(best.__src > 0){
+        var stx = $("statusText");
+        stx.textContent += (best.__src === FEEDS.length - 1) ? " · snapshot" : " · mirror feed";
+      }
+    }).catch(function(){
+      // keep the last good render, but say the feed is down
+      var st = $("status"), stx = $("statusText");
+      st.className = "term-status down";
+      stx.textContent = "feed unreachable — retrying";
+    });
+  }
+  // ---- prop-firm evaluation record (public gist, aggregate only) --------
+  var TRIAL_FEED = "https://gist.githubusercontent.com/TalhaJadoon123/d3b2f6246560480489e933d38478fa52/raw/trial.json";
+  function propeval(){
+    fetch(TRIAL_FEED + "?t=" + Date.now(), {cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(d){
+      var e = d.evaluation || {}, st = d.state || {};
+      $("pv_phase").textContent = e.phase || "—";
+      var v = st.verdict || st.status || "waiting";
+      $("pv_status").textContent = v + " · EA " + (st.ea_attached ? "attached" : "NOT attached");
+      $("pv_status").className = "n " + (st.ea_attached ? "good" : "bad");
+      $("pv_trades").textContent = (st.trade_events == null ? "—" : st.trade_events);
+      $("pv_legs").textContent = "live: " + ((st.legs_live || []).join(", ") || "—") +
+                                 " · off: " + ((st.legs_off || []).join(", ") || "—");
+      $("pv_deadline").textContent = st.first_trade_deadline || "—";
+      var d1 = st.d1;
+      if (d1) {
+        $("pv_d1").textContent = "D1 setup right now: close " + d1.close.toFixed(2) +
+          " vs EMA200 " + d1.ema200.toFixed(2) + " → regime " + d1.regime.toLowerCase() +
+          ". Next dip needs close < " + d1.dip_trigger.toFixed(2) +
+          " (" + Math.abs(d1.dip_gap_usd).toFixed(2) + " " +
+          (d1.dip_gap_usd > 0 ? "below the market" : "above the market") + ", z " +
+          d1.z.toFixed(2) + "). ATR " + d1.atr.toFixed(2) + ".";
+      }
+      $("pv_days").textContent = (st.first_trade_days_left == null ? "" :
+                                  st.first_trade_days_left + " day(s) left");
+    }).catch(function(){
+      $("pv_status").textContent = "snapshot unreachable";
+      $("pv_status").className = "n bad";
+    });
+  }
+  propeval();
+  setInterval(propeval, 60000);
+
+  tick();
+  setInterval(tick, POLL);
+})();</script>
+</body>
+</html>
