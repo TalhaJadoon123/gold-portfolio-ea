@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://talhajadoon123.github.io/gold-portfolio-ea/sitemap.xml
